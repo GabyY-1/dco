@@ -83,3 +83,26 @@ footer{height:62px;border-top:1px solid var(--line);display:flex;align-items:cen
 
 .export-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 @media(max-width:650px){.export-actions{width:100%;flex-direction:column}.export-actions .export-button{width:100%}}
+
+
+/* Prévisualisation des deux visuels */
+.leaderboard-preview{display:flex;flex-direction:column;gap:0}
+.leaderboard-preview .leaderboard-svg{display:block;width:100%;height:auto;min-width:680px}
+.leaderboard-preview .leaderboard-svg+ .leaderboard-svg{border-top:1px solid #30343a}
+
+/* Export complet */
+.export-all-controls{display:flex;align-items:center;gap:6px;padding-left:9px;border-left:1px solid var(--line)}
+.export-format{min-height:34px;padding:0 9px;border:1px solid #454b54;border-radius:7px;background:#20242a;color:#d9dde2;font-size:11px;font-weight:600;cursor:pointer;outline:none}
+.export-format:focus{border-color:var(--accent)}
+.export-all-button{white-space:nowrap}
+@media(max-width:850px){
+  .results-heading{align-items:flex-start;flex-direction:column}
+  .export-actions{width:100%;flex-wrap:wrap}
+}
+@media(max-width:650px){
+  .export-actions{width:100%;flex-direction:column;align-items:stretch}
+  .export-actions>.export-button{width:100%}
+  .export-all-controls{width:100%;padding:0;border:0}
+  .export-all-controls .export-format{flex:0 0 82px}
+  .export-all-controls .export-button{flex:1}
+}
