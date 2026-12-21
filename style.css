@@ -143,3 +143,7 @@ footer{height:62px;border-top:1px solid var(--line);display:flex;align-items:cen
 .saved-team-player{border-color:color-mix(in srgb,var(--team-accent) 35%,var(--line))}
 .team-card small{display:block}
 @media(max-width:650px){.team-builder{padding:14px}.team-colors,.teams-list{grid-template-columns:1fr}.team-player-entry{align-items:stretch;flex-direction:column}.secondary-button{width:100%}.team-builder-heading{align-items:flex-start}}
+
+
+.team-builder[hidden]{display:none}
+.mode-grid{margin-bottom:18px}
