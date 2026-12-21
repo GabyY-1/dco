@@ -23,6 +23,7 @@ let previewUrls = [];
 let lastResults = [];
 let lastMatchesByFile = [];
 
+const teamBuilder = document.querySelector("#team-builder");
 const teamForm = document.querySelector("#team-form");
 const teamNameInput = document.querySelector("#team-name");
 const teamPrimaryInput = document.querySelector("#team-primary");
@@ -35,6 +36,25 @@ const teamCount = document.querySelector("#team-count");
 const TEAMS_STORAGE_KEY = "dsc-tournament-teams";
 let draftPlayers = [];
 let teams = loadTeams();
+let selectedMode = "solo";
+
+function getTeamSize() {
+  return selectedMode === "duo" ? 2 : selectedMode === "squad" ? 4 : 0;
+}
+
+function updateModeInterface() {
+  const teamMode = selectedMode !== "solo";
+  teamBuilder.hidden = !teamMode;
+  const size = getTeamSize();
+  const title = selectedMode === "duo" ? "Équipes Duo" : "Équipes Squad";
+  document.querySelector("#teams-title").textContent = teamMode ? title : "Équipes du tournoi";
+  teamBuilder.querySelector(".team-builder-heading p").textContent = teamMode
+    ? `Chaque équipe doit contenir exactement ${size} joueurs.`
+    : "Crée tes équipes et ajoute les joueurs un par un.";
+  teamPlayerInput.placeholder = "Pseudo du joueur";
+  renderDraftPlayers();
+  renderTeams();
+}
 
 function loadTeams() {
   try {
@@ -82,9 +102,10 @@ function renderDraftPlayers() {
 
 function renderTeams() {
   teamsList.replaceChildren();
-  teamCount.textContent = `${teams.length} équipe${teams.length > 1 ? "s" : ""}`;
+  const visibleTeams = teams.filter((team) => !team.mode || team.mode === selectedMode);
+  teamCount.textContent = `${visibleTeams.length} équipe${visibleTeams.length > 1 ? "s" : ""}`;
 
-  if (!teams.length) {
+  if (!visibleTeams.length) {
     const empty = document.createElement("p");
     empty.className = "teams-empty";
     empty.textContent = "Aucune équipe créée pour le moment.";
@@ -92,7 +113,7 @@ function renderTeams() {
     return;
   }
 
-  teams.forEach((team, index) => {
+  visibleTeams.forEach((team) => {
     const card = document.createElement("article");
     card.className = "team-card";
     card.style.setProperty("--team-primary", team.primary);
@@ -117,7 +138,7 @@ function renderTeams() {
     removeTeam.className = "remove-team-button";
     removeTeam.textContent = "Supprimer";
     removeTeam.addEventListener("click", () => {
-      teams.splice(index, 1);
+      teams = teams.filter((item) => item.id !== team.id);
       saveTeams();
       renderTeams();
     });
@@ -148,6 +169,11 @@ function renderTeams() {
 function addDraftPlayer() {
   const player = teamPlayerInput.value.trim();
   if (!player) return;
+  if (draftPlayers.length >= getTeamSize()) {
+    teamPlayerInput.setCustomValidity(`Une équipe ${selectedMode === "duo" ? "Duo" : "Squad"} contient ${getTeamSize()} joueurs maximum.`);
+    teamPlayerInput.reportValidity();
+    return;
+  }
   const exists = draftPlayers.some((name) => name.toLocaleLowerCase("fr") === player.toLocaleLowerCase("fr"));
   if (exists) {
     teamPlayerInput.setCustomValidity("Ce joueur est déjà dans cette équipe.");
@@ -172,6 +198,12 @@ teamForm.addEventListener("submit", (event) => {
   event.preventDefault();
   const name = teamNameInput.value.trim();
   if (!name) return;
+  if (draftPlayers.length !== getTeamSize()) {
+    teamPlayerInput.setCustomValidity(`Ajoute exactement ${getTeamSize()} joueurs avant de créer cette équipe.`);
+    teamPlayerInput.reportValidity();
+    return;
+  }
+  teamPlayerInput.setCustomValidity("");
   if (teams.some((team) => team.name.toLocaleLowerCase("fr") === name.toLocaleLowerCase("fr"))) {
     teamNameInput.setCustomValidity("Une équipe porte déjà ce nom.");
     teamNameInput.reportValidity();
@@ -183,6 +215,7 @@ teamForm.addEventListener("submit", (event) => {
     name,
     primary: teamPrimaryInput.value,
     accent: teamAccentInput.value,
+    mode: selectedMode,
     players: [...draftPlayers],
   });
   saveTeams();
@@ -198,15 +231,26 @@ renderDraftPlayers();
 renderTeams();
 
 modeButtons.forEach((button) => {
+  button.disabled = false;
+  button.querySelector(".mode-state").textContent = button.dataset.mode === "solo" ? "Individuel" : "Équipes";
   button.addEventListener("click", () => {
-    if (button.disabled) return;
+    selectedMode = button.dataset.mode;
     modeButtons.forEach((item) => {
       const active = item === button;
       item.classList.toggle("selected", active);
       item.setAttribute("aria-pressed", String(active));
     });
+    draftPlayers = [];
+    teamPlayerInput.value = "";
+    teamPlayerInput.setCustomValidity("");
+    teamForm.reset();
+    teamPrimaryInput.value = "#718db5";
+    teamAccentInput.value = "#b5a071";
+    updateModeInterface();
   });
 });
+
+updateModeInterface();
 
 function formatSize(bytes) {
   if (bytes < 1024) return `${bytes} o`;
