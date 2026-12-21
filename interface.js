@@ -146,7 +146,7 @@ function collectGraphPlayers(matchesByFile) {
     match.forEach((entry) => {
       if (Number(entry.placement) === -1) return;
 
-      const key = String(entry.pseudo).trim().toLocaleLowerCase("fr");
+      const key = String(entry.playfabID || entry.pseudo).trim().toLocaleLowerCase("fr");
       if (!key) return;
 
       if (seenInMatch.has(key)) {
