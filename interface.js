@@ -9,6 +9,8 @@ const clearButton = document.querySelector("#clear-files");
 const notice = document.querySelector("#import-notice");
 const leaderboardPreview = document.querySelector("#leaderboard-preview");
 const exportSvgButton = document.querySelector("#export-svg");
+const tournamentNameInput = document.querySelector("#tournament-name");
+const tournamentDateInput = document.querySelector("#tournament-date");
 
 let selectedFiles = [];
 let currentSvg = "";
@@ -62,7 +64,11 @@ function escapeXml(value) {
 function generateLeaderboardSvg(results) {
   const width = 1100;
   const rowHeight = 42;
-  const height = results.length ? 108 + (results.length - 1) * rowHeight : 120;
+  const height = results.length ? 153 + (results.length - 1) * rowHeight : 165;
+  const tournamentName = escapeXml(tournamentNameInput.value.trim() || "Tournoi sans nom");
+  const tournamentDate = tournamentDateInput.value
+    ? new Date(tournamentDateInput.value + "T12:00:00").toLocaleDateString("fr-FR")
+    : "Date non renseignée";
 
   const headers = [
     { label: "Rang", x: 22, anchor: "start" },
@@ -75,11 +81,11 @@ function generateLeaderboardSvg(results) {
   ];
 
   const headerSvg = headers.map(({ label, x, anchor }) =>
-    `<text x="${x}" y="29" text-anchor="${anchor}" class="header">${label}</text>`
+    `<text x="${x}" y="80" text-anchor="${anchor}" class="header">${label}</text>`
   ).join("");
 
   const rowsSvg = results.map((player, index) => {
-    const y = 75 + index * rowHeight;
+    const y = 126 + index * rowHeight;
     const rank = index + 1;
     const rankColor = rank === 1 ? "#e0e3e7" : rank === 2 ? "#bfc5cc" : rank === 3 ? "#9299a1" : "#858c95";
     const nameColor = rank <= 3 ? "#e1e4e8" : "#c6cbd1";
@@ -100,6 +106,8 @@ function generateLeaderboardSvg(results) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
   <style>
     text{font-family:Arial,Helvetica,sans-serif}
+    .tournament-name{font-size:21px;font-weight:700;fill:#e1e4e8}
+    .tournament-date{font-size:12px;fill:#9299a1}
     .header{font-size:12px;font-weight:600;letter-spacing:.25px;fill:#9299a1}
     .rank{font-size:15px;font-weight:700}
     .player{font-size:16px;font-weight:600}
@@ -108,13 +116,16 @@ function generateLeaderboardSvg(results) {
     .separator{stroke:#30343a;stroke-width:1}
   </style>
   <rect width="${width}" height="${height}" fill="#17191c"/>
+  <text x="22" y="30" class="tournament-name">${tournamentName}</text>
+  <text x="22" y="51" class="tournament-date">${tournamentDate}</text>
   ${headerSvg}
-  <path d="M0 48H${width}" stroke="#42464c" stroke-width="1"/>
+  <path d="M0 98H${width}" stroke="#42464c" stroke-width="1"/>
   ${rowsSvg}
 </svg>`;
 }
 
 function renderLeaderboard(results) {
+  lastResults = results;
   const rankedResults = results.filter((player) => player.points_total > 0);
   currentSvg = rankedResults.length ? generateLeaderboardSvg(rankedResults) : "";
   exportSvgButton.disabled = !currentSvg;
@@ -151,6 +162,13 @@ function renderLeaderboard(results) {
 function renderResults(results) {
   renderLeaderboard(results);
 }
+
+let lastResults = [];
+[tournamentNameInput, tournamentDateInput].forEach((input) => {
+  input.addEventListener("input", () => {
+    if (currentSvg) renderLeaderboard(lastResults);
+  });
+});
 
 async function processFiles() {
   if (selectedFiles.length === 0) {
