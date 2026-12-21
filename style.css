@@ -80,3 +80,6 @@ footer{height:62px;border-top:1px solid var(--line);display:flex;align-items:cen
 .field input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 .field input::placeholder{color:#69717d}
 @media(max-width:650px){.tournament-fields{grid-template-columns:1fr}}
+
+.export-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+@media(max-width:650px){.export-actions{width:100%;flex-direction:column}.export-actions .export-button{width:100%}}
