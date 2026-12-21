@@ -27,7 +27,6 @@ const teamBuilder = document.querySelector("#team-builder");
 const teamForm = document.querySelector("#team-form");
 const teamNameInput = document.querySelector("#team-name");
 const teamPrimaryInput = document.querySelector("#team-primary");
-const teamAccentInput = document.querySelector("#team-accent");
 const teamPlayerInput = document.querySelector("#team-player");
 const addTeamPlayerButton = document.querySelector("#add-team-player");
 const teamDraftPlayers = document.querySelector("#team-draft-players");
@@ -117,7 +116,6 @@ function renderTeams() {
     const card = document.createElement("article");
     card.className = "team-card";
     card.style.setProperty("--team-primary", team.primary);
-    card.style.setProperty("--team-accent", team.accent);
 
     const heading = document.createElement("div");
     heading.className = "team-card-heading";
@@ -127,9 +125,7 @@ function renderTeams() {
     swatches.className = "team-swatches";
     const primary = document.createElement("i");
     primary.style.backgroundColor = team.primary;
-    const accent = document.createElement("i");
-    accent.style.backgroundColor = team.accent;
-    swatches.append(primary, accent);
+    swatches.append(primary);
     const title = document.createElement("strong");
     title.textContent = team.name;
     identity.append(swatches, title);
@@ -214,14 +210,12 @@ teamForm.addEventListener("submit", (event) => {
     id: crypto.randomUUID(),
     name,
     primary: teamPrimaryInput.value,
-    accent: teamAccentInput.value,
     mode: selectedMode,
     players: [...draftPlayers],
   });
   saveTeams();
   teamForm.reset();
   teamPrimaryInput.value = "#718db5";
-  teamAccentInput.value = "#b5a071";
   draftPlayers = [];
   renderDraftPlayers();
   renderTeams();
@@ -245,7 +239,6 @@ modeButtons.forEach((button) => {
     teamPlayerInput.setCustomValidity("");
     teamForm.reset();
     teamPrimaryInput.value = "#718db5";
-    teamAccentInput.value = "#b5a071";
     updateModeInterface();
   });
 });
