@@ -73,15 +73,22 @@
       </section>
 
       <section class="panel results-panel" aria-labelledby="results-title">
-        <div class="section-heading">
-          <div><span class="step">03</span><h2 id="results-title">Classement SVG</h2></div>
+        <div class="section-heading results-heading">
+          <div><span class="step">03</span><h2 id="results-title">Résultats du tournoi</h2></div>
           <div class="export-actions">
-            <button id="export-svg" class="export-button" type="button" disabled>↓ Exporter en SVG</button>
-            <button id="export-png" class="export-button" type="button" disabled>↓ Exporter en PNG</button>
+            <button id="export-svg" class="export-button" type="button" disabled>↓ Classement SVG</button>
+            <button id="export-png" class="export-button" type="button" disabled>↓ Classement PNG</button>
+            <div class="export-all-controls">
+              <select id="export-all-format" class="export-format" aria-label="Format de l'export complet">
+                <option value="svg">SVG</option>
+                <option value="png">PNG</option>
+              </select>
+              <button id="export-all" class="export-button export-all-button" type="button" disabled>↓ Exporter tout</button>
+            </div>
           </div>
         </div>
         <div id="leaderboard-preview" class="leaderboard-preview" aria-live="polite">
-          <p>Le classement SVG apparaîtra ici après l'import des parties.</p>
+          <p>Les résultats apparaîtront ici après l'import des parties.</p>
         </div>
       </section>
     </main>
