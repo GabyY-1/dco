@@ -74,7 +74,7 @@ export function parseSoloExport(content) {
       throw new TypeError(`Ligne ${index + 1} : placement invalide.`);
     }
 
-    matches.push({ pseudo, kills, placement });
+    matches.push({ pseudo, playfabID, kills, placement });
   }
 
   if (matches.length === 0) {
