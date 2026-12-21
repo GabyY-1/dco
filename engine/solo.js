@@ -11,11 +11,77 @@ const PLACEMENT_POINTS = [
 
 export function getPlacementPoints(placement) {
   const value = Number(placement);
+
+  // SAR utilise -1 pour les joueurs sans placement valide.
+  if (value === -1) return 0;
+
   if (!Number.isInteger(value) || value < 1) {
-    throw new TypeError("Le placement doit être un entier positif.");
+    throw new TypeError("Le placement doit être -1 ou un entier positif.");
   }
 
   return PLACEMENT_POINTS.find((tier) => value <= tier.max)?.points ?? 0;
+}
+
+export function parseSoloExport(content) {
+  if (typeof content !== "string" || !content.trim()) {
+    throw new TypeError("Le fichier est vide ou illisible.");
+  }
+
+  const rows = content
+    .replace(/^\uFEFF/, "")
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+
+  const matches = [];
+
+  for (const [index, line] of rows.entries()) {
+    if (/^pID\s+/i.test(line)) continue;
+
+    let columns;
+
+    if (line.includes("\t")) {
+      columns = line.split("\t").map((value) => value.trim());
+    } else {
+      // En l'absence de tabulations, on récupère les 6 champs de fin.
+      // Le pseudo peut donc contenir un ou plusieurs espaces.
+      const parts = line.split(/\s+/);
+      if (parts.length < 8) {
+        throw new TypeError(`Ligne ${index + 1} : structure SAR invalide.`);
+      }
+      columns = [
+        parts[0],
+        parts.slice(1, -6).join(" "),
+        ...parts.slice(-6),
+      ];
+    }
+
+    if (columns.length !== 8) {
+      throw new TypeError(`Ligne ${index + 1} : 8 colonnes attendues, ${columns.length} trouvées.`);
+    }
+
+    const [pID, pseudo, playfabID, squadID, teamID, killsValue, placementValue] = columns;
+    const kills = Number(killsValue);
+    const placement = Number(placementValue);
+
+    if (!pID || !pseudo || !playfabID) {
+      throw new TypeError(`Ligne ${index + 1} : identité du joueur incomplète.`);
+    }
+    if (!Number.isInteger(kills) || kills < 0) {
+      throw new TypeError(`Ligne ${index + 1} : nombre de kills invalide.`);
+    }
+    if (!Number.isInteger(placement) || placement < -1) {
+      throw new TypeError(`Ligne ${index + 1} : placement invalide.`);
+    }
+
+    matches.push({ pseudo, kills, placement });
+  }
+
+  if (matches.length === 0) {
+    throw new TypeError("Aucune ligne de joueur valide trouvée dans ce fichier.");
+  }
+
+  return matches;
 }
 
 export function calculateSoloResults(matches) {
