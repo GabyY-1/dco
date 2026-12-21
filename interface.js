@@ -9,8 +9,11 @@ const clearButton = document.querySelector("#clear-files");
 const notice = document.querySelector("#import-notice");
 const resultsBody = document.querySelector("#results-body");
 const playerCount = document.querySelector("#player-count");
+const leaderboardPreview = document.querySelector("#leaderboard-preview");
+const exportSvgButton = document.querySelector("#export-svg");
 
 let selectedFiles = [];
+let currentSvg = "";
 
 modeButtons.forEach((button) => {
   button.addEventListener("click", () => {
@@ -48,10 +51,95 @@ function renderFiles() {
   });
 }
 
+function escapeXml(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&apos;");
+}
+
+function generateLeaderboardSvg(results) {
+  const width = 1100;
+  const rowHeight = 42;
+  const height = results.length ? 108 + (results.length - 1) * rowHeight : 120;
+
+  const headers = [
+    { label: "Rang", x: 22, anchor: "start" },
+    { label: "Joueur", x: 86, anchor: "start" },
+    { label: "Parties", x: 530, anchor: "middle" },
+    { label: "Kills total", x: 650, anchor: "middle" },
+    { label: "Points kills", x: 770, anchor: "middle" },
+    { label: "Place pts", x: 890, anchor: "middle" },
+    { label: "Total pts", x: 1015, anchor: "middle" },
+  ];
+
+  const headerSvg = headers.map(({ label, x, anchor }) =>
+    `<text x="${x}" y="29" text-anchor="${anchor}" class="header">${label}</text>`
+  ).join("");
+
+  const rowsSvg = results.map((player, index) => {
+    const y = 75 + index * rowHeight;
+    const rank = index + 1;
+    const rankColor = rank === 1 ? "#e0e3e7" : rank === 2 ? "#bfc5cc" : rank === 3 ? "#9299a1" : "#858c95";
+    const nameColor = rank <= 3 ? "#e1e4e8" : "#c6cbd1";
+    const totalColor = rank <= 3 ? "#e1e4e8" : "#c6cbd1";
+
+    return `
+      <text x="22" y="${y}" class="rank" fill="${rankColor}">${rank}</text>
+      <text x="86" y="${y}" class="player" fill="${nameColor}">${escapeXml(player.pseudo)}</text>
+      <text x="530" y="${y}" text-anchor="middle" class="value">${player.parties_jouees}</text>
+      <text x="650" y="${y}" text-anchor="middle" class="value">${player.kills_total}</text>
+      <text x="770" y="${y}" text-anchor="middle" class="value">${player.points_kills}</text>
+      <text x="890" y="${y}" text-anchor="middle" class="value">${player.points_placement}</text>
+      <text x="1015" y="${y}" text-anchor="middle" class="total" fill="${totalColor}">${player.points_total}</text>
+      <path d="M0 ${y + 15}H${width}" class="separator"/>
+    `;
+  }).join("");
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+  <style>
+    text{font-family:Arial,Helvetica,sans-serif}
+    .header{font-size:12px;font-weight:600;letter-spacing:.25px;fill:#9299a1}
+    .rank{font-size:15px;font-weight:700}
+    .player{font-size:16px;font-weight:600}
+    .value{font-size:15px;fill:#c6cbd1}
+    .total{font-size:16px;font-weight:700}
+    .separator{stroke:#30343a;stroke-width:1}
+  </style>
+  <rect width="${width}" height="${height}" fill="#17191c"/>
+  ${headerSvg}
+  <path d="M0 48H${width}" stroke="#42464c" stroke-width="1"/>
+  ${rowsSvg}
+</svg>`;
+}
+
+function renderLeaderboard(results) {
+  const rankedResults = results.filter((player) => player.points_total > 0);
+  currentSvg = rankedResults.length ? generateLeaderboardSvg(rankedResults) : "";
+  exportSvgButton.disabled = !currentSvg;
+
+  if (!currentSvg) {
+    leaderboardPreview.replaceChildren();
+    const message = document.createElement("p");
+    message.textContent = "Aucun joueur avec des points à afficher.";
+    leaderboardPreview.append(message);
+    return;
+  }
+
+  const image = document.createElement("img");
+  image.className = "leaderboard-svg";
+  image.alt = "Classement du tournoi au format SVG";
+  image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(currentSvg)}`;
+  leaderboardPreview.replaceChildren(image);
+}
+
 function renderResults(results) {
+  const rankedResults = results.filter((player) => player.points_total > 0);
   resultsBody.replaceChildren();
 
-  if (results.length === 0) {
+  if (rankedResults.length === 0) {
     const row = document.createElement("tr");
     row.className = "empty-row";
     const cell = document.createElement("td");
@@ -60,7 +148,7 @@ function renderResults(results) {
     row.append(cell);
     resultsBody.append(row);
   } else {
-    results.forEach((player) => {
+    rankedResults.forEach((player) => {
       const row = document.createElement("tr");
       const values = [
         player.pseudo,
@@ -80,7 +168,8 @@ function renderResults(results) {
     });
   }
 
-  playerCount.textContent = `${results.length} joueur${results.length > 1 ? "s" : ""}`;
+  playerCount.textContent = `${rankedResults.length} joueur${rankedResults.length > 1 ? "s" : ""}`;
+  renderLeaderboard(rankedResults);
 }
 
 async function processFiles() {
@@ -151,4 +240,16 @@ clearButton.addEventListener("click", () => {
   renderFiles();
   renderResults([]);
   notice.textContent = "Aucun fichier sélectionné.";
+});
+
+exportSvgButton.addEventListener("click", () => {
+  if (!currentSvg) return;
+
+  const blob = new Blob([currentSvg], { type: "image/svg+xml;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "classement-dsc-dualypse.svg";
+  link.click();
+  URL.revokeObjectURL(url);
 });
