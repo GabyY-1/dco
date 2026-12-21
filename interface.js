@@ -12,6 +12,7 @@ const exportSvgButton = document.querySelector("#export-svg");
 
 let selectedFiles = [];
 let currentSvg = "";
+let previewUrl = "";
 
 modeButtons.forEach((button) => {
   button.addEventListener("click", () => {
@@ -118,6 +119,11 @@ function renderLeaderboard(results) {
   currentSvg = rankedResults.length ? generateLeaderboardSvg(rankedResults) : "";
   exportSvgButton.disabled = !currentSvg;
 
+  if (previewUrl) {
+    URL.revokeObjectURL(previewUrl);
+    previewUrl = "";
+  }
+
   if (!currentSvg) {
     leaderboardPreview.replaceChildren();
     const message = document.createElement("p");
@@ -126,10 +132,19 @@ function renderLeaderboard(results) {
     return;
   }
 
+  const blob = new Blob([currentSvg], { type: "image/svg+xml;charset=utf-8" });
+  previewUrl = URL.createObjectURL(blob);
+
   const image = document.createElement("img");
   image.className = "leaderboard-svg";
   image.alt = "Classement du tournoi au format SVG";
-  image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(currentSvg)}`;
+  image.onerror = () => {
+    leaderboardPreview.replaceChildren();
+    const message = document.createElement("p");
+    message.textContent = "Impossible d'afficher le SVG généré.";
+    leaderboardPreview.append(message);
+  };
+  image.src = previewUrl;
   leaderboardPreview.replaceChildren(image);
 }
 
@@ -216,5 +231,5 @@ exportSvgButton.addEventListener("click", () => {
   link.href = url;
   link.download = "classement-dsc-dualypse.svg";
   link.click();
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
