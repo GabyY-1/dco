@@ -58,3 +58,17 @@ td{padding:15px 14px;border-top:1px solid var(--line);font-size:12px}
 .results-footer{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:10px;margin-top:13px}
 footer{height:62px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;color:#69717d;font-size:9px;letter-spacing:.12em}
 @media(max-width:650px){.app-shell{width:min(100% - 28px,1160px)}main{padding:36px 0 48px}.panel{padding:17px}.mode-grid{gap:7px}.mode-card{padding:12px 9px;gap:8px;flex-wrap:wrap}.mode-icon{width:30px;height:30px}.mode-state{width:100%;margin-left:38px}.section-note{font-size:8px}.results-footer{flex-direction:column}.intro p{font-size:13px}}
+
+
+/* Classement SVG */
+.svg-export-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:25px 0 12px}
+.svg-export-heading>div{display:flex;flex-direction:column;gap:4px}
+.svg-export-heading strong{font:600 13px 'Space Grotesk',sans-serif;color:var(--text)}
+.svg-export-heading span{font-size:10px;color:var(--muted)}
+.export-button{border:1px solid #454b54;border-radius:7px;background:#252a31;color:#d9dde2;padding:9px 12px;font-size:11px;font-weight:600;cursor:pointer;transition:.18s}
+.export-button:hover:not(:disabled){background:#30363f;border-color:#68717c}
+.export-button:disabled{opacity:.4;cursor:not-allowed}
+.leaderboard-preview{overflow-x:auto;background:#17191c;border:1px solid #30343a;border-radius:8px}
+.leaderboard-preview>p{padding:28px 16px;text-align:center;color:var(--muted);font-size:11px}
+.leaderboard-svg{display:block;width:100%;height:auto;min-width:680px}
+@media(max-width:650px){.svg-export-heading{align-items:flex-start;flex-direction:column}.export-button{width:100%}}
