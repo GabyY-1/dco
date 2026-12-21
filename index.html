@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17191d">
+  <title>DSC · Dualypse Scoring Calculator</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./interface.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="DSC accueil">
+        <span class="brand-mark">D</span>
+        <span><strong>DSC</strong><small>DUALYPSE SCORING CALCULATOR</small></span>
+      </a>
+      <span class="version">BETA</span>
+    </header>
+
+    <main>
+      <section class="intro">
+        <div class="eyebrow"><span class="status-dot"></span> DUALYPSE COMPETITION ORGANISATION</div>
+        <h1>Scoring <span>Calculator.</span></h1>
+        <p>Centralise tes parties et génère le classement de la compétition.</p>
+      </section>
+
+      <section class="panel mode-panel" aria-labelledby="mode-title">
+        <div class="section-heading">
+          <div><span class="step">01</span><h2 id="mode-title">Mode de jeu</h2></div>
+          <span class="section-note">CHOISIS UN FORMAT</span>
+        </div>
+        <div class="mode-grid">
+          <button class="mode-card selected" type="button" data-mode="solo" aria-pressed="true">
+            <span class="mode-icon">1</span><span class="mode-name">Solo</span><span class="mode-state">Disponible</span>
+          </button>
+          <button class="mode-card" type="button" data-mode="duo" aria-pressed="false" disabled>
+            <span class="mode-icon">2</span><span class="mode-name">Duo</span><span class="mode-state">Bientôt</span>
+          </button>
+          <button class="mode-card" type="button" data-mode="squad" aria-pressed="false" disabled>
+            <span class="mode-icon">4</span><span class="mode-name">Squad</span><span class="mode-state">Bientôt</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="panel import-panel" aria-labelledby="import-title">
+        <div class="section-heading">
+          <div><span class="step">02</span><h2 id="import-title">Importer les parties</h2></div>
+          <span class="section-note">FICHIERS .TXT</span>
+        </div>
+        <label class="dropzone" id="dropzone" for="match-files">
+          <input id="match-files" type="file" accept=".txt,text/plain" multiple>
+          <span class="upload-icon">↑</span>
+          <strong>Dépose tes fichiers ici</strong>
+          <span>ou <u>parcourir les fichiers</u></span>
+          <small>Tu peux sélectionner plusieurs parties à la fois.</small>
+        </label>
+        <div class="file-area" id="file-area" hidden>
+          <div class="file-area-heading"><strong>Fichiers sélectionnés</strong><button id="clear-files" class="text-button" type="button">Tout retirer</button></div>
+          <ul id="file-list" class="file-list"></ul>
+        </div>
+        <p class="notice" id="import-notice" role="status">L'import des fichiers sera activé après validation du format des exports Solo.</p>
+      </section>
+
+      <section class="panel results-panel" aria-labelledby="results-title">
+        <div class="section-heading">
+          <div><span class="step">03</span><h2 id="results-title">Classement</h2></div>
+          <span class="section-note">RÉSULTATS DU TOURNOI</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th>Pseudo</th><th>Parties jouées</th><th>Kills total</th><th>Points kills</th><th>Place pts</th><th>Total pts</th>
+            </tr></thead>
+            <tbody id="results-body"><tr class="empty-row"><td colspan="6"><span class="empty-icon">⌁</span>Aucun résultat pour le moment</td></tr></tbody>
+          </table>
+        </div>
+        <div class="results-footer"><span id="player-count">0 joueur</span><span>Barème : kills × 2 · placement selon le TOP</span></div>
+      </section>
+    </main>
+    <footer><span>DUALYPSE COMPETITION ORGANISATION</span><span>DSC · SCORING ENGINE</span></footer>
+  </div>
+</body>
+</html>
