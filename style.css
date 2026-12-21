@@ -72,3 +72,11 @@ footer{height:62px;border-top:1px solid var(--line);display:flex;align-items:cen
 .leaderboard-preview>p{padding:28px 16px;text-align:center;color:var(--muted);font-size:11px}
 .leaderboard-svg{display:block;width:100%;height:auto;min-width:680px}
 @media(max-width:650px){.svg-export-heading{align-items:flex-start;flex-direction:column}.export-button{width:100%}}
+
+/* Informations du tournoi */
+.tournament-fields{display:grid;grid-template-columns:1.5fr 1fr;gap:12px;margin-bottom:16px}
+.field{display:flex;flex-direction:column;gap:8px;color:var(--muted);font-size:11px;font-weight:600}
+.field input{width:100%;min-height:42px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);color:var(--text);outline:none}
+.field input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.field input::placeholder{color:#69717d}
+@media(max-width:650px){.tournament-fields{grid-template-columns:1fr}}
