@@ -30,6 +30,17 @@
           <div><span class="step">01</span><h2 id="mode-title">Mode de jeu</h2></div>
           <span class="section-note">CHOISIS UN FORMAT</span>
         </div>
+        <div class="mode-grid">
+          <button class="mode-card selected" type="button" data-mode="solo" aria-pressed="true">
+            <span class="mode-icon">1</span><span class="mode-name">Solo</span><span class="mode-state">Disponible</span>
+          </button>
+          <button class="mode-card" type="button" data-mode="duo" aria-pressed="false" disabled>
+            <span class="mode-icon">2</span><span class="mode-name">Duo</span><span class="mode-state">Bientôt</span>
+          </button>
+          <button class="mode-card" type="button" data-mode="squad" aria-pressed="false" disabled>
+            <span class="mode-icon">4</span><span class="mode-name">Squad</span><span class="mode-state">Bientôt</span>
+          </button>
+        </div>
         <div class="tournament-fields">
           <label class="field">
             <span>Nom du tournoi</span>
@@ -40,7 +51,7 @@
             <input id="tournament-date" type="date">
           </label>
         </div>
-        <section class="team-builder" aria-labelledby="teams-title">
+        <section class="team-builder" id="team-builder" aria-labelledby="teams-title" hidden>
           <div class="team-builder-heading">
             <div><h3 id="teams-title">Équipes du tournoi</h3><p>Crée tes équipes et ajoute les joueurs un par un.</p></div>
             <span id="team-count" class="team-count">0 équipe</span>
@@ -60,17 +71,7 @@
           </form>
           <div id="teams-list" class="teams-list" aria-live="polite"><p class="teams-empty">Aucune équipe créée pour le moment.</p></div>
         </section>
-        <div class="mode-grid">
-          <button class="mode-card selected" type="button" data-mode="solo" aria-pressed="true">
-            <span class="mode-icon">1</span><span class="mode-name">Solo</span><span class="mode-state">Disponible</span>
-          </button>
-          <button class="mode-card" type="button" data-mode="duo" aria-pressed="false" disabled>
-            <span class="mode-icon">2</span><span class="mode-name">Duo</span><span class="mode-state">Bientôt</span>
-          </button>
-          <button class="mode-card" type="button" data-mode="squad" aria-pressed="false" disabled>
-            <span class="mode-icon">4</span><span class="mode-name">Squad</span><span class="mode-state">Bientôt</span>
-          </button>
-        </div>
+
       </section>
 
       <section class="panel import-panel" aria-labelledby="import-title">
