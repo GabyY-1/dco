@@ -9,6 +9,7 @@ const clearButton = document.querySelector("#clear-files");
 const notice = document.querySelector("#import-notice");
 const leaderboardPreview = document.querySelector("#leaderboard-preview");
 const exportSvgButton = document.querySelector("#export-svg");
+const exportPngButton = document.querySelector("#export-png");
 const tournamentNameInput = document.querySelector("#tournament-name");
 const tournamentDateInput = document.querySelector("#tournament-date");
 
@@ -129,6 +130,7 @@ function renderLeaderboard(results) {
   const rankedResults = results.filter((player) => player.points_total > 0);
   currentSvg = rankedResults.length ? generateLeaderboardSvg(rankedResults) : "";
   exportSvgButton.disabled = !currentSvg;
+  exportPngButton.disabled = !currentSvg;
 
   if (previewUrl) {
     URL.revokeObjectURL(previewUrl);
@@ -240,14 +242,53 @@ clearButton.addEventListener("click", () => {
   notice.textContent = "Aucun fichier sélectionné.";
 });
 
-exportSvgButton.addEventListener("click", () => {
-  if (!currentSvg) return;
+function getExportFilename(extension) {
+  const name = tournamentNameInput.value.trim() || "Tournoi sans nom";
+  const date = tournamentDateInput.value || "date-non-renseignee";
+  const safeName = name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9_-]+/g, "-").replace(/^-+|-+$/g, "").toLowerCase() || "tournoi";
+  return "classement-" + safeName + "-" + date + "." + extension;
+}
 
-  const blob = new Blob([currentSvg], { type: "image/svg+xml;charset=utf-8" });
+function downloadBlob(blob, filename) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = "classement-dsc-dualypse.svg";
+  link.download = filename;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+exportSvgButton.addEventListener("click", () => {
+  if (!currentSvg) return;
+  const blob = new Blob([currentSvg], { type: "image/svg+xml;charset=utf-8" });
+  downloadBlob(blob, getExportFilename("svg"));
+});
+
+exportPngButton.addEventListener("click", async () => {
+  if (!currentSvg) return;
+  const svgBlob = new Blob([currentSvg], { type: "image/svg+xml;charset=utf-8" });
+  const svgUrl = URL.createObjectURL(svgBlob);
+  const image = new Image();
+  try {
+    await new Promise((resolve, reject) => {
+      image.onload = resolve;
+      image.onerror = reject;
+      image.src = svgUrl;
+    });
+    const scale = 2;
+    const canvas = document.createElement("canvas");
+    canvas.width = image.naturalWidth * scale;
+    canvas.height = image.naturalHeight * scale;
+    const context = canvas.getContext("2d");
+    context.scale(scale, scale);
+    context.drawImage(image, 0, 0);
+    const pngBlob = await new Promise((resolve, reject) => {
+      canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error("La conversion PNG a échoué.")), "image/png");
+    });
+    downloadBlob(pngBlob, getExportFilename("png"));
+  } catch (error) {
+    notice.textContent = "Erreur d’export PNG : " + error.message;
+  } finally {
+    URL.revokeObjectURL(svgUrl);
+  }
 });
