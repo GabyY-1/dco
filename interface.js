@@ -10,12 +10,18 @@ const notice = document.querySelector("#import-notice");
 const leaderboardPreview = document.querySelector("#leaderboard-preview");
 const exportSvgButton = document.querySelector("#export-svg");
 const exportPngButton = document.querySelector("#export-png");
+const exportAllButton = document.querySelector("#export-all");
+const exportAllFormat = document.querySelector("#export-all-format");
 const tournamentNameInput = document.querySelector("#tournament-name");
 const tournamentDateInput = document.querySelector("#tournament-date");
 
 let selectedFiles = [];
-let currentSvg = "";
-let previewUrl = "";
+let currentLeaderboardSvg = "";
+let currentGraphSvg = "";
+let currentCombinedSvg = "";
+let previewUrls = [];
+let lastResults = [];
+let lastMatchesByFile = [];
 
 modeButtons.forEach((button) => {
   button.addEventListener("click", () => {
@@ -62,14 +68,20 @@ function escapeXml(value) {
     .replaceAll("'", "&apos;");
 }
 
+function getTournamentInfo() {
+  return {
+    name: escapeXml(tournamentNameInput.value.trim() || "Tournoi sans nom"),
+    date: tournamentDateInput.value
+      ? new Date(tournamentDateInput.value + "T12:00:00").toLocaleDateString("fr-FR")
+      : "Date non renseignée",
+  };
+}
+
 function generateLeaderboardSvg(results) {
   const width = 1100;
   const rowHeight = 42;
   const height = results.length ? 153 + (results.length - 1) * rowHeight : 165;
-  const tournamentName = escapeXml(tournamentNameInput.value.trim() || "Tournoi sans nom");
-  const tournamentDate = tournamentDateInput.value
-    ? new Date(tournamentDateInput.value + "T12:00:00").toLocaleDateString("fr-FR")
-    : "Date non renseignée";
+  const tournament = getTournamentInfo();
 
   const headers = [
     { label: "Rang", x: 22, anchor: "start" },
@@ -117,81 +129,236 @@ function generateLeaderboardSvg(results) {
     .separator{stroke:#30343a;stroke-width:1}
   </style>
   <rect width="${width}" height="${height}" fill="#17191c"/>
-  <text x="22" y="30" class="tournament-name">${tournamentName}</text>
-  <text x="22" y="51" class="tournament-date">${tournamentDate}</text>
+  <text x="22" y="30" class="tournament-name">${tournament.name}</text>
+  <text x="22" y="51" class="tournament-date">${tournament.date}</text>
   ${headerSvg}
   <path d="M0 98H${width}" stroke="#42464c" stroke-width="1"/>
   ${rowsSvg}
 </svg>`;
 }
 
-function renderLeaderboard(results) {
+function collectGraphPlayers(matchesByFile) {
+  const players = new Map();
+
+  matchesByFile.forEach((match, matchIndex) => {
+    const seenInMatch = new Map();
+
+    match.forEach((entry) => {
+      if (Number(entry.placement) === -1) return;
+
+      const key = String(entry.pseudo).trim().toLocaleLowerCase("fr");
+      if (!key) return;
+
+      if (seenInMatch.has(key)) {
+        seenInMatch.get(key).kills += Number(entry.kills) || 0;
+      } else {
+        seenInMatch.set(key, {
+          pseudo: String(entry.pseudo).trim(),
+          kills: Number(entry.kills) || 0,
+        });
+      }
+    });
+
+    seenInMatch.forEach((entry, key) => {
+      if (!players.has(key)) {
+        players.set(key, {
+          pseudo: entry.pseudo,
+          killsByMatch: Array(matchesByFile.length).fill(0),
+          matchesPlayed: 0,
+        });
+      }
+
+      const player = players.get(key);
+      player.killsByMatch[matchIndex] = entry.kills;
+      player.matchesPlayed += 1;
+    });
+  });
+
+  return [...players.values()]
+    .map((player) => ({
+      ...player,
+      totalKills: player.killsByMatch.reduce((sum, kills) => sum + kills, 0),
+    }))
+    .filter((player) => player.matchesPlayed >= 2 && player.totalKills > 0)
+    .sort((a, b) => b.totalKills - a.totalKills || a.pseudo.localeCompare(b.pseudo, "fr"));
+}
+
+function generateKillsGraphSvg(matchesByFile) {
+  const players = collectGraphPlayers(matchesByFile);
+  const tournament = getTournamentInfo();
+  const width = Math.max(1400, 220 + Math.max(players.length, 1) * 75);
+  const height = 570;
+  const baseline = 420;
+  const chartHeight = 252;
+  const maxKills = Math.max(1, ...players.map((player) => player.totalKills));
+  const scale = chartHeight / maxKills;
+  const barWidth = 46;
+  const startX = 110;
+  const stepX = 75;
+  const shades = ["#555b63", "#858c95", "#c2c7ce", "#6d747d", "#a4abb3", "#41474f", "#d0d4da"];
+
+  const tickValues = [...new Set([0, Math.round(maxKills / 3), Math.round((maxKills * 2) / 3), maxKills])].sort((a, b) => a - b);
+  const gridSvg = tickValues.map((value) => {
+    const y = baseline - value * scale;
+    return `
+      <line x1="85" y1="${y}" x2="${width - 55}" y2="${y}" class="${value === 0 ? "baseline" : "grid}"/>
+      <text x="68" y="${y + 4}" text-anchor="end" class="axis">${value}</text>
+    `;
+  }).join("");
+
+  const barsSvg = players.map((player, index) => {
+    const x = startX + index * stepX;
+    let accumulatedKills = 0;
+
+    const segments = player.killsByMatch.map((kills, matchIndex) => {
+      if (!kills) return "";
+      const segmentHeight = kills * scale;
+      const y = baseline - (accumulatedKills + kills) * scale;
+      accumulatedKills += kills;
+      return `<rect x="${x}" y="${y.toFixed(2)}" width="${barWidth}" height="${segmentHeight.toFixed(2)}" rx="2" fill="${shades[matchIndex % shades.length]}"/>`;
+    }).join("");
+
+    const totalY = baseline - player.totalKills * scale - 12;
+    const labelX = x + barWidth / 2;
+
+    return `
+      ${segments}
+      <text x="${labelX}" y="${totalY.toFixed(2)}" text-anchor="middle" class="total">${player.totalKills}</text>
+      <text x="${labelX}" y="465" text-anchor="end" transform="rotate(-45 ${labelX} 465)" class="player">${escapeXml(player.pseudo)}</text>
+    `;
+  }).join("");
+
+  const emptyMessage = players.length
+    ? ""
+    : '<text x="700" y="285" text-anchor="middle" class="empty">Il faut au moins 2 parties pour afficher les joueurs.</text>';
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+  <style>
+    text{font-family:Arial,Helvetica,sans-serif}
+    .tournament-name{font-size:21px;font-weight:700;fill:#e1e4e8}
+    .tournament-date{font-size:12px;fill:#9299a1}
+    .axis{font-size:12px;fill:#858b94}
+    .player{font-size:11px;fill:#bfc3c9}
+    .total{font-size:13px;font-weight:600;fill:#e4e6e9}
+    .grid{stroke:#34383e;stroke-width:1}
+    .baseline{stroke:#555b63;stroke-width:1.2}
+    .empty{font-size:14px;fill:#858b94}
+  </style>
+  <rect width="${width}" height="${height}" rx="12" fill="#17191c"/>
+  <text x="55" y="48" class="tournament-name">${tournament.name}</text>
+  <text x="55" y="70" class="tournament-date">${tournament.date}</text>
+  ${gridSvg}
+  ${barsSvg}
+  ${emptyMessage}
+</svg>`;
+}
+
+function extractSvg(svg) {
+  const match = svg.match(/^<svg[^>]*>([\s\S]*)<\/svg>$/);
+  const width = Number(svg.match(/\bwidth="(\d+)"/)?.[1]);
+  const height = Number(svg.match(/\bheight="(\d+)"/)?.[1]);
+  if (!match || !width || !height) throw new Error("Impossible de préparer l'export complet.");
+  return { content: match[1], width, height };
+}
+
+function generateCombinedSvg(leaderboardSvg, graphSvg) {
+  const leaderboard = extractSvg(leaderboardSvg);
+  const graph = extractSvg(graphSvg);
+  const width = Math.max(leaderboard.width, graph.width);
+  const leaderboardHeight = Math.round(leaderboard.height * (width / leaderboard.width));
+  const height = leaderboardHeight + graph.height;
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+  <rect width="${width}" height="${height}" fill="#17191c"/>
+  <svg x="0" y="0" width="${width}" height="${leaderboardHeight}" viewBox="0 0 ${leaderboard.width} ${leaderboard.height}">${leaderboard.content}</svg>
+  <svg x="0" y="${leaderboardHeight}" width="${graph.width}" height="${graph.height}" viewBox="0 0 ${graph.width} ${graph.height}">${graph.content}</svg>
+</svg>`;
+}
+
+function revokePreviewUrls() {
+  previewUrls.forEach((url) => URL.revokeObjectURL(url));
+  previewUrls = [];
+}
+
+function appendPreview(svg, alt) {
+  const blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  previewUrls.push(url);
+
+  const image = document.createElement("img");
+  image.className = "leaderboard-svg";
+  image.alt = alt;
+  image.src = url;
+  return image;
+}
+
+function renderLeaderboard(results, matchesByFile = lastMatchesByFile) {
   lastResults = results;
+  lastMatchesByFile = matchesByFile;
+
   const rankedResults = results.filter((player) => player.points_total > 0);
-  currentSvg = rankedResults.length ? generateLeaderboardSvg(rankedResults) : "";
-  exportSvgButton.disabled = !currentSvg;
-  exportPngButton.disabled = !currentSvg;
+  currentLeaderboardSvg = rankedResults.length ? generateLeaderboardSvg(rankedResults) : "";
+  currentGraphSvg = matchesByFile.length ? generateKillsGraphSvg(matchesByFile) : "";
+  currentCombinedSvg = currentLeaderboardSvg && currentGraphSvg
+    ? generateCombinedSvg(currentLeaderboardSvg, currentGraphSvg)
+    : "";
 
-  if (previewUrl) {
-    URL.revokeObjectURL(previewUrl);
-    previewUrl = "";
-  }
+  const hasLeaderboard = Boolean(currentLeaderboardSvg);
+  exportSvgButton.disabled = !hasLeaderboard;
+  exportPngButton.disabled = !hasLeaderboard;
+  exportAllButton.disabled = !currentCombinedSvg;
 
-  if (!currentSvg) {
-    leaderboardPreview.replaceChildren();
+  revokePreviewUrls();
+  leaderboardPreview.replaceChildren();
+
+  if (!hasLeaderboard) {
     const message = document.createElement("p");
     message.textContent = "Aucun joueur avec des points à afficher.";
     leaderboardPreview.append(message);
     return;
   }
 
-  const blob = new Blob([currentSvg], { type: "image/svg+xml;charset=utf-8" });
-  previewUrl = URL.createObjectURL(blob);
-
-  const image = document.createElement("img");
-  image.className = "leaderboard-svg";
-  image.alt = "Classement du tournoi au format SVG";
-  image.onerror = () => {
-    leaderboardPreview.replaceChildren();
-    const message = document.createElement("p");
-    message.textContent = "Impossible d'afficher le SVG généré.";
-    leaderboardPreview.append(message);
-  };
-  image.src = previewUrl;
-  leaderboardPreview.replaceChildren(image);
+  leaderboardPreview.append(
+    appendPreview(currentLeaderboardSvg, "Classement du tournoi au format SVG"),
+    appendPreview(currentGraphSvg, "Graphique des kills par manche")
+  );
 }
 
-function renderResults(results) {
-  renderLeaderboard(results);
+function renderResults(results, matchesByFile = lastMatchesByFile) {
+  renderLeaderboard(results, matchesByFile);
 }
 
-let lastResults = [];
 [tournamentNameInput, tournamentDateInput].forEach((input) => {
   input.addEventListener("input", () => {
-    if (currentSvg) renderLeaderboard(lastResults);
+    if (currentLeaderboardSvg) renderLeaderboard(lastResults, lastMatchesByFile);
   });
 });
 
 async function processFiles() {
   if (selectedFiles.length === 0) {
-    renderResults([]);
+    lastMatchesByFile = [];
+    renderResults([], []);
     notice.textContent = "Ajoute au moins un fichier .txt.";
     return;
   }
 
   try {
     const allMatches = [];
+    const matchesByFile = [];
 
     for (const file of selectedFiles) {
       const content = await file.text();
-      allMatches.push(...parseSoloExport(content));
+      const parsedMatches = parseSoloExport(content);
+      allMatches.push(...parsedMatches);
+      matchesByFile.push(parsedMatches);
     }
 
     const results = calculateSoloResults(allMatches);
-    renderResults(results);
+    renderResults(results, matchesByFile);
     notice.textContent = `${selectedFiles.length} fichier(s) analysé(s) · ${allMatches.length} entrées de joueurs traitées.`;
   } catch (error) {
-    renderResults([]);
+    lastMatchesByFile = [];
+    renderResults([], []);
     notice.textContent = `Erreur d'import : ${error.message}`;
   }
 }
@@ -237,16 +404,17 @@ dropzone.addEventListener("drop", (event) => addFiles(event.dataTransfer.files))
 
 clearButton.addEventListener("click", () => {
   selectedFiles = [];
+  lastMatchesByFile = [];
   renderFiles();
-  renderResults([]);
+  renderResults([], []);
   notice.textContent = "Aucun fichier sélectionné.";
 });
 
-function getExportFilename(extension) {
+function getExportFilename(extension, prefix = "resultats") {
   const name = tournamentNameInput.value.trim() || "Tournoi sans nom";
   const date = tournamentDateInput.value || "date-non-renseignee";
   const safeName = name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9_-]+/g, "-").replace(/^-+|-+$/g, "").toLowerCase() || "tournoi";
-  return "classement-" + safeName + "-" + date + "." + extension;
+  return `${prefix}-${safeName}-${date}.${extension}`;
 }
 
 function downloadBlob(blob, filename) {
@@ -258,23 +426,18 @@ function downloadBlob(blob, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-exportSvgButton.addEventListener("click", () => {
-  if (!currentSvg) return;
-  const blob = new Blob([currentSvg], { type: "image/svg+xml;charset=utf-8" });
-  downloadBlob(blob, getExportFilename("svg"));
-});
-
-exportPngButton.addEventListener("click", async () => {
-  if (!currentSvg) return;
-  const svgBlob = new Blob([currentSvg], { type: "image/svg+xml;charset=utf-8" });
+async function exportSvgAsPng(svg, filename) {
+  const svgBlob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
   const svgUrl = URL.createObjectURL(svgBlob);
   const image = new Image();
+
   try {
     await new Promise((resolve, reject) => {
       image.onload = resolve;
       image.onerror = reject;
       image.src = svgUrl;
     });
+
     const scale = 2;
     const canvas = document.createElement("canvas");
     canvas.width = image.naturalWidth * scale;
@@ -282,13 +445,47 @@ exportPngButton.addEventListener("click", async () => {
     const context = canvas.getContext("2d");
     context.scale(scale, scale);
     context.drawImage(image, 0, 0);
+
     const pngBlob = await new Promise((resolve, reject) => {
-      canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error("La conversion PNG a échoué.")), "image/png");
+      canvas.toBlob(
+        (blob) => blob ? resolve(blob) : reject(new Error("La conversion PNG a échoué.")),
+        "image/png"
+      );
     });
-    downloadBlob(pngBlob, getExportFilename("png"));
-  } catch (error) {
-    notice.textContent = "Erreur d’export PNG : " + error.message;
+
+    downloadBlob(pngBlob, filename);
   } finally {
     URL.revokeObjectURL(svgUrl);
+  }
+}
+
+exportSvgButton.addEventListener("click", () => {
+  if (!currentLeaderboardSvg) return;
+  const blob = new Blob([currentLeaderboardSvg], { type: "image/svg+xml;charset=utf-8" });
+  downloadBlob(blob, getExportFilename("svg", "classement"));
+});
+
+exportPngButton.addEventListener("click", async () => {
+  if (!currentLeaderboardSvg) return;
+  try {
+    await exportSvgAsPng(currentLeaderboardSvg, getExportFilename("png", "classement"));
+  } catch (error) {
+    notice.textContent = "Erreur d’export PNG : " + error.message;
+  }
+});
+
+exportAllButton.addEventListener("click", async () => {
+  if (!currentCombinedSvg) return;
+
+  const format = exportAllFormat.value;
+  try {
+    if (format === "svg") {
+      const blob = new Blob([currentCombinedSvg], { type: "image/svg+xml;charset=utf-8" });
+      downloadBlob(blob, getExportFilename("svg", "tournoi-complet"));
+    } else {
+      await exportSvgAsPng(currentCombinedSvg, getExportFilename("png", "tournoi-complet"));
+    }
+  } catch (error) {
+    notice.textContent = "Erreur d’export complet : " + error.message;
   }
 });
