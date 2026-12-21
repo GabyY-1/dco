@@ -201,7 +201,7 @@ function generateKillsGraphSvg(matchesByFile) {
   const gridSvg = tickValues.map((value) => {
     const y = baseline - value * scale;
     return `
-      <line x1="85" y1="${y}" x2="${width - 55}" y2="${y}" class="${value === 0 ? "baseline" : "grid}"/>
+      <line x1="85" y1="${y}" x2="${width - 55}" y2="${y}" class="${value === 0 ? "baseline" : "grid"}"/>
       <text x="68" y="${y + 4}" text-anchor="end" class="axis">${value}</text>
     `;
   }).join("");
