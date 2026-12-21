@@ -40,6 +40,26 @@
             <input id="tournament-date" type="date">
           </label>
         </div>
+        <section class="team-builder" aria-labelledby="teams-title">
+          <div class="team-builder-heading">
+            <div><h3 id="teams-title">Équipes du tournoi</h3><p>Crée tes équipes et ajoute les joueurs un par un.</p></div>
+            <span id="team-count" class="team-count">0 équipe</span>
+          </div>
+          <form id="team-form" class="team-form">
+            <label class="field"><span>Nom de l'équipe</span><input id="team-name" type="text" maxlength="40" placeholder="Ex. Dualypse" required></label>
+            <div class="team-colors">
+              <label class="field"><span>Couleur principale</span><input id="team-primary" class="color-input" type="color" value="#718db5"></label>
+              <label class="field"><span>Couleur d'accentuation</span><input id="team-accent" class="color-input" type="color" value="#b5a071"></label>
+            </div>
+            <div class="team-player-entry">
+              <label class="field" for="team-player"><span>Ajouter un joueur</span><input id="team-player" type="text" maxlength="40" placeholder="Pseudo du joueur"></label>
+              <button id="add-team-player" class="secondary-button" type="button">+ Ajouter</button>
+            </div>
+            <div id="team-draft-players" class="team-player-list" aria-live="polite"><span class="team-empty">Aucun joueur ajouté.</span></div>
+            <button class="create-team-button" type="submit">Créer l'équipe</button>
+          </form>
+          <div id="teams-list" class="teams-list" aria-live="polite"><p class="teams-empty">Aucune équipe créée pour le moment.</p></div>
+        </section>
         <div class="mode-grid">
           <button class="mode-card selected" type="button" data-mode="solo" aria-pressed="true">
             <span class="mode-icon">1</span><span class="mode-name">Solo</span><span class="mode-state">Disponible</span>
