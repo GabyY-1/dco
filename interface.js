@@ -23,6 +23,180 @@ let previewUrls = [];
 let lastResults = [];
 let lastMatchesByFile = [];
 
+const teamForm = document.querySelector("#team-form");
+const teamNameInput = document.querySelector("#team-name");
+const teamPrimaryInput = document.querySelector("#team-primary");
+const teamAccentInput = document.querySelector("#team-accent");
+const teamPlayerInput = document.querySelector("#team-player");
+const addTeamPlayerButton = document.querySelector("#add-team-player");
+const teamDraftPlayers = document.querySelector("#team-draft-players");
+const teamsList = document.querySelector("#teams-list");
+const teamCount = document.querySelector("#team-count");
+const TEAMS_STORAGE_KEY = "dsc-tournament-teams";
+let draftPlayers = [];
+let teams = loadTeams();
+
+function loadTeams() {
+  try {
+    const stored = JSON.parse(localStorage.getItem(TEAMS_STORAGE_KEY) || "[]");
+    return Array.isArray(stored) ? stored.filter((team) =>
+      team && typeof team.name === "string" && Array.isArray(team.players)
+    ) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveTeams() {
+  localStorage.setItem(TEAMS_STORAGE_KEY, JSON.stringify(teams));
+}
+
+function renderDraftPlayers() {
+  teamDraftPlayers.replaceChildren();
+  if (!draftPlayers.length) {
+    const empty = document.createElement("span");
+    empty.className = "team-empty";
+    empty.textContent = "Aucun joueur ajouté.";
+    teamDraftPlayers.append(empty);
+    return;
+  }
+
+  draftPlayers.forEach((player, index) => {
+    const chip = document.createElement("span");
+    chip.className = "team-player-chip";
+    const name = document.createElement("span");
+    name.textContent = player;
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "remove-player-button";
+    remove.setAttribute("aria-label", `Retirer ${player}`);
+    remove.textContent = "×";
+    remove.addEventListener("click", () => {
+      draftPlayers.splice(index, 1);
+      renderDraftPlayers();
+    });
+    chip.append(name, remove);
+    teamDraftPlayers.append(chip);
+  });
+}
+
+function renderTeams() {
+  teamsList.replaceChildren();
+  teamCount.textContent = `${teams.length} équipe${teams.length > 1 ? "s" : ""}`;
+
+  if (!teams.length) {
+    const empty = document.createElement("p");
+    empty.className = "teams-empty";
+    empty.textContent = "Aucune équipe créée pour le moment.";
+    teamsList.append(empty);
+    return;
+  }
+
+  teams.forEach((team, index) => {
+    const card = document.createElement("article");
+    card.className = "team-card";
+    card.style.setProperty("--team-primary", team.primary);
+    card.style.setProperty("--team-accent", team.accent);
+
+    const heading = document.createElement("div");
+    heading.className = "team-card-heading";
+    const identity = document.createElement("div");
+    identity.className = "team-identity";
+    const swatches = document.createElement("span");
+    swatches.className = "team-swatches";
+    const primary = document.createElement("i");
+    primary.style.backgroundColor = team.primary;
+    const accent = document.createElement("i");
+    accent.style.backgroundColor = team.accent;
+    swatches.append(primary, accent);
+    const title = document.createElement("strong");
+    title.textContent = team.name;
+    identity.append(swatches, title);
+    const removeTeam = document.createElement("button");
+    removeTeam.type = "button";
+    removeTeam.className = "remove-team-button";
+    removeTeam.textContent = "Supprimer";
+    removeTeam.addEventListener("click", () => {
+      teams.splice(index, 1);
+      saveTeams();
+      renderTeams();
+    });
+    heading.append(identity, removeTeam);
+
+    const players = document.createElement("div");
+    players.className = "saved-team-players";
+    if (team.players.length) {
+      team.players.forEach((player) => {
+        const item = document.createElement("span");
+        item.className = "saved-team-player";
+        item.textContent = player;
+        players.append(item);
+      });
+    } else {
+      const empty = document.createElement("span");
+      empty.className = "team-empty";
+      empty.textContent = "Aucun joueur";
+      players.append(empty);
+    }
+    const count = document.createElement("small");
+    count.textContent = `${team.players.length} joueur${team.players.length > 1 ? "s" : ""}`;
+    card.append(heading, players, count);
+    teamsList.append(card);
+  });
+}
+
+function addDraftPlayer() {
+  const player = teamPlayerInput.value.trim();
+  if (!player) return;
+  const exists = draftPlayers.some((name) => name.toLocaleLowerCase("fr") === player.toLocaleLowerCase("fr"));
+  if (exists) {
+    teamPlayerInput.setCustomValidity("Ce joueur est déjà dans cette équipe.");
+    teamPlayerInput.reportValidity();
+    return;
+  }
+  teamPlayerInput.setCustomValidity("");
+  draftPlayers.push(player);
+  teamPlayerInput.value = "";
+  renderDraftPlayers();
+  teamPlayerInput.focus();
+}
+
+addTeamPlayerButton.addEventListener("click", addDraftPlayer);
+teamPlayerInput.addEventListener("keydown", (event) => {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    addDraftPlayer();
+  }
+});
+teamForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const name = teamNameInput.value.trim();
+  if (!name) return;
+  if (teams.some((team) => team.name.toLocaleLowerCase("fr") === name.toLocaleLowerCase("fr"))) {
+    teamNameInput.setCustomValidity("Une équipe porte déjà ce nom.");
+    teamNameInput.reportValidity();
+    return;
+  }
+  teamNameInput.setCustomValidity("");
+  teams.push({
+    id: crypto.randomUUID(),
+    name,
+    primary: teamPrimaryInput.value,
+    accent: teamAccentInput.value,
+    players: [...draftPlayers],
+  });
+  saveTeams();
+  teamForm.reset();
+  teamPrimaryInput.value = "#718db5";
+  teamAccentInput.value = "#b5a071";
+  draftPlayers = [];
+  renderDraftPlayers();
+  renderTeams();
+});
+
+renderDraftPlayers();
+renderTeams();
+
 modeButtons.forEach((button) => {
   button.addEventListener("click", () => {
     if (button.disabled) return;
