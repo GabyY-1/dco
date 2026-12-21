@@ -7,8 +7,6 @@ const fileArea = document.querySelector("#file-area");
 const fileList = document.querySelector("#file-list");
 const clearButton = document.querySelector("#clear-files");
 const notice = document.querySelector("#import-notice");
-const resultsBody = document.querySelector("#results-body");
-const playerCount = document.querySelector("#player-count");
 const leaderboardPreview = document.querySelector("#leaderboard-preview");
 const exportSvgButton = document.querySelector("#export-svg");
 
@@ -136,40 +134,7 @@ function renderLeaderboard(results) {
 }
 
 function renderResults(results) {
-  const rankedResults = results.filter((player) => player.points_total > 0);
-  resultsBody.replaceChildren();
-
-  if (rankedResults.length === 0) {
-    const row = document.createElement("tr");
-    row.className = "empty-row";
-    const cell = document.createElement("td");
-    cell.colSpan = 6;
-    cell.textContent = "Aucun résultat pour le moment";
-    row.append(cell);
-    resultsBody.append(row);
-  } else {
-    rankedResults.forEach((player) => {
-      const row = document.createElement("tr");
-      const values = [
-        player.pseudo,
-        player.parties_jouees,
-        player.kills_total,
-        player.points_kills,
-        player.points_placement,
-        player.points_total,
-      ];
-
-      values.forEach((value) => {
-        const cell = document.createElement("td");
-        cell.textContent = String(value);
-        row.append(cell);
-      });
-      resultsBody.append(row);
-    });
-  }
-
-  playerCount.textContent = `${rankedResults.length} joueur${rankedResults.length > 1 ? "s" : ""}`;
-  renderLeaderboard(rankedResults);
+  renderLeaderboard(results);
 }
 
 async function processFiles() {
