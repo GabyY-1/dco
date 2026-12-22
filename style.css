@@ -177,3 +177,83 @@ footer{height:62px;border-top:1px solid var(--line);display:flex;align-items:cen
 .matches-list>.empty-state,.players-list>.empty-state{padding:12px 0}
 .notice{margin-top:14px;color:#9299a5;font-size:10px;line-height:1.5}
 @media(max-width:650px){.player-form{grid-template-columns:1fr}.matches-toolbar{align-items:stretch;flex-direction:column}.matches-toolbar .primary-button{width:100%}.match-heading{align-items:flex-start}.panel{padding:17px}}
+
+
+/* Direction visuelle monochrome, sans cartes ni catégories */
+:root{
+  color-scheme:dark;
+  --bg:#000;
+  --surface:#000;
+  --surface-2:#080808;
+  --line:#292929;
+  --text:#fff;
+  --muted:#a0a0a0;
+  --accent:#fff;
+  --accent-soft:#171717;
+  font-family:Arial,Helvetica,sans-serif;
+}
+*{box-sizing:border-box}
+body{background:#000;color:#fff;font-family:Arial,Helvetica,sans-serif}
+button,input,select{font-family:Arial,Helvetica,sans-serif}
+.app-shell{width:min(1120px,calc(100% - 56px))}
+.topbar{height:72px;border-color:#292929}
+.brand{gap:0}
+.brand strong{font:700 18px Arial,Helvetica,sans-serif;letter-spacing:.04em}
+.brand small{font:10px Arial,Helvetica,sans-serif;color:#999;letter-spacing:.08em}
+main{padding:48px 0 68px}
+.intro{margin-bottom:42px}
+h1{font:700 clamp(34px,5vw,52px)/1.08 Arial,Helvetica,sans-serif;letter-spacing:-.04em;margin:0 0 12px;color:#fff}
+h1 span{color:#fff}
+.intro p{font-size:14px;color:#aaa}
+.panel{padding:25px 0;margin-top:0;background:transparent;border:0;border-top:1px solid #292929;border-radius:0;box-shadow:none}
+.section-heading{margin-bottom:20px}
+.section-heading>div{gap:0}
+h2{font:600 19px Arial,Helvetica,sans-serif;letter-spacing:-.02em}
+#player-count,#match-count{font-size:11px;color:#888}
+.field{color:#aaa;font-size:12px;font-weight:400}
+.field input,.manual-table input,.export-format{
+  background:#050505;color:#fff;border:1px solid #383838;border-radius:3px;
+}
+.field input:focus,.manual-table input:focus,.export-format:focus{border-color:#fff;box-shadow:none;outline:none}
+.field input::placeholder{color:#666}
+.primary-button,.export-button,.secondary-button,.create-team-button{
+  background:#fff;color:#000;border:1px solid #fff;border-radius:3px;
+  font:600 12px Arial,Helvetica,sans-serif;
+}
+.primary-button:hover,.export-button:hover:not(:disabled),.secondary-button:hover,.create-team-button:hover{background:#ddd;color:#000;filter:none}
+.export-button:disabled{opacity:.3}
+.export-all-controls{border-color:#333}
+.export-format{border-radius:3px}
+.players-list{gap:0;margin-top:14px}
+.player-item{width:100%;justify-content:space-between;padding:11px 0;background:transparent;border:0;border-bottom:1px solid #222;border-radius:0;font-size:13px}
+.remove-button{color:#aaa;font:12px Arial,Helvetica,sans-serif}
+.remove-button:hover{color:#fff}
+.matches-toolbar p,.empty-state{font-size:12px;color:#999}
+.matches-list{gap:22px}
+.match-card{padding:0 0 20px;background:transparent;border:0;border-bottom:1px solid #292929;border-radius:0}
+.match-heading{margin-bottom:14px}
+.match-heading h3{font:600 15px Arial,Helvetica,sans-serif}
+.manual-table-wrap{border:0;border-radius:0}
+.manual-table{min-width:440px}
+.manual-table th{padding:11px 12px;background:#111;color:#aaa;font-size:11px;font-weight:600}
+.manual-table td{padding:10px 12px;border-top:1px solid #222;font-size:12px}
+.manual-table .manual-player-name{color:#fff;font-weight:600}
+.manual-table input{min-height:34px;border-radius:2px}
+.leaderboard-preview{background:#000;border:0;border-radius:0}
+.leaderboard-preview .leaderboard-svg+.leaderboard-svg{border-top:1px solid #333}
+.leaderboard-preview>p{color:#999}
+.notice{color:#888}
+footer{border-color:#292929;color:#777;font-family:Arial,Helvetica,sans-serif}
+@media(max-width:650px){
+ .app-shell{width:calc(100% - 32px)}
+ .panel{padding:20px 0}
+ .player-form{grid-template-columns:1fr}
+ .matches-toolbar{align-items:stretch;flex-direction:column}
+ .matches-toolbar .primary-button{width:100%}
+ .match-heading{align-items:flex-start}
+ .export-actions{width:100%;flex-direction:column;align-items:stretch}
+ .export-actions>.export-button{width:100%}
+ .export-all-controls{width:100%;padding:0;border:0}
+ .export-all-controls .export-format{flex:0 0 82px}
+ .export-all-controls .export-button{flex:1}
+}
