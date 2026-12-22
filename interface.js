@@ -75,9 +75,7 @@ function refreshTeamPlayerOptions() {
   const previousValue = teamPlayerInput.value;
   const assigned = new Set([
     ...draftPlayers,
-    ...teams
-      .filter((team) => team.mode === selectedMode)
-      .flatMap((team) => team.players),
+    ...teams.flatMap((team) => team.players),
   ].map((name) => name.trim().toLocaleLowerCase("fr")));
   const availablePlayers = new Map();
 
@@ -217,7 +215,6 @@ function addDraftPlayer() {
   const normalizedPlayer = player.toLocaleLowerCase("fr");
   const existsInDraft = draftPlayers.some((name) => name.toLocaleLowerCase("fr") === normalizedPlayer);
   const existsInAnotherTeam = teams.some((team) =>
-    team.mode === selectedMode &&
     team.players.some((name) => name.toLocaleLowerCase("fr") === normalizedPlayer)
   );
   if (existsInDraft || existsInAnotherTeam) {
@@ -242,8 +239,8 @@ teamForm.addEventListener("submit", (event) => {
   event.preventDefault();
   const name = teamNameInput.value.trim();
   if (!name) return;
-  if (draftPlayers.length === 0 || draftPlayers.length > getTeamSize()) {
-    teamPlayerInput.setCustomValidity(`Ajoute entre 1 et ${getTeamSize()} joueurs avant de créer cette équipe.`);
+  if (draftPlayers.length > getTeamSize()) {
+    teamPlayerInput.setCustomValidity(`Une équipe peut contenir ${getTeamSize()} joueurs maximum.`);
     teamPlayerInput.reportValidity();
     return;
   }
@@ -272,6 +269,15 @@ teamForm.addEventListener("submit", (event) => {
 
 renderDraftPlayers();
 renderTeams();
+refreshTeamPlayerOptions();
+
+window.addEventListener("storage", (event) => {
+  if (event.key !== TEAMS_STORAGE_KEY) return;
+  teams = loadTeams();
+  refreshTeamPlayerOptions();
+  renderTeams();
+  if (currentLeaderboardSvg) renderLeaderboard(lastResults, lastMatchesByFile);
+});
 
 modeButtons.forEach((button) => {
   button.disabled = false;
