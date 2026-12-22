@@ -55,7 +55,7 @@ function saveState() {
 
 function createMatch() {
   const entries = {};
-  players.forEach((pseudo) => { entries[pseudo] = { kills: 0, placement: -1 }; });
+  players.forEach((pseudo) => { entries[pseudo] = { participated: true, kills: 0, placement: -1 }; });
   matches.push({ id: crypto.randomUUID(), entries });
   saveState();
   renderMatches();
@@ -153,14 +153,27 @@ function renderMatches() {
       wrap.className = "manual-table-wrap";
       const table = document.createElement("table");
       table.className = "manual-table";
-      table.innerHTML = "<thead><tr><th>Joueur</th><th>Kills</th><th>Placement</th></tr></thead>";
+      table.innerHTML = "<thead><tr><th>Joueur</th><th>Présent</th><th>Kills</th><th>Placement</th></tr></thead>";
       const body = document.createElement("tbody");
       players.forEach((pseudo) => {
-        const entry = match.entries[pseudo] || { kills: 0, placement: -1 };
+        const entry = match.entries[pseudo] || { participated: false, kills: 0, placement: -1 };
         const row = document.createElement("tr");
         const name = document.createElement("td");
         name.className = "manual-player-name";
         name.textContent = pseudo;
+        const presenceCell = document.createElement("td");
+        const presence = document.createElement("input");
+        presence.type = "checkbox";
+        presence.checked = Boolean(entry.participated);
+        presence.setAttribute("aria-label", "Participation de " + pseudo + ", manche " + (index + 1));
+        presence.addEventListener("change", () => {
+          const current = match.entries[pseudo] || { kills: 0, placement: -1 };
+          match.entries[pseudo] = { ...current, participated: presence.checked };
+          saveState();
+          renderMatches();
+          updateResults();
+        });
+        presenceCell.append(presence);
         const killsCell = document.createElement("td");
         const kills = document.createElement("input");
         kills.type = "number";
@@ -168,6 +181,7 @@ function renderMatches() {
         kills.step = "1";
         kills.inputMode = "numeric";
         kills.value = String(entry.kills ?? 0);
+        kills.disabled = !entry.participated;
         kills.setAttribute("aria-label", `Kills de ${pseudo}, manche ${index + 1}`);
         kills.addEventListener("change", () => {
           const value = Number(kills.value);
@@ -190,6 +204,7 @@ function renderMatches() {
         placement.inputMode = "numeric";
         placement.placeholder = "Non classé";
         placement.value = Number(entry.placement) > 0 ? String(entry.placement) : "";
+        placement.disabled = !entry.participated;
         placement.setAttribute("aria-label", `Placement de ${pseudo}, manche ${index + 1}`);
         placement.addEventListener("change", () => {
           const value = placement.value === "" ? -1 : Number(placement.value);
@@ -203,7 +218,7 @@ function renderMatches() {
           updateResults();
         });
         placementCell.append(placement);
-        row.append(name, killsCell, placementCell);
+        row.append(name, presenceCell, killsCell, placementCell);
         body.append(row);
       });
       table.append(body);
@@ -500,7 +515,7 @@ function renderLeaderboard(results, matchesByFile) {
 
 function updateResults() {
   const matchesByFile = matches.map((match) => players
-    .filter((pseudo) => match.entries[pseudo])
+    .filter((pseudo) => match.entries[pseudo]?.participated)
     .map((pseudo) => {
       const entry = match.entries[pseudo];
       return { pseudo, playfabID: pseudo, kills: Number(entry.kills) || 0, placement: Number(entry.placement) || -1 };
