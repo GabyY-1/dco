@@ -382,3 +382,18 @@ a {
 .team-card-content>p:not(.team-role):not(.team-role-label){color:#adb5bd;font-size:.9rem;line-height:1.75}
 .team-card-content>p:last-child{margin-bottom:0}
 @media(max-width:700px){.team-grid{grid-template-columns:1fr}.team-card-content{padding:22px}}
+
+
+/* Icônes Lucide */
+.menu-toggle{display:flex;align-items:center;justify-content:center;padding:0}
+.menu-toggle svg{width:19px;height:19px;stroke-width:1.8}
+.feature-card{position:relative}
+.feature-icon{display:flex;align-items:center;justify-content:center;width:42px;height:42px;margin-top:24px;color:#e9ecef}
+.feature-icon svg{width:25px;height:25px;stroke-width:1.6}
+.feature-card h3{margin-top:22px}
+.text-link{gap:10px}
+.text-link svg{width:16px;height:16px;stroke-width:1.8;transition:transform 160ms ease}
+.text-link:hover svg{transform:translate(2px,-2px)}
+.value-icon{display:flex;align-items:center;justify-content:center;width:42px;height:42px;margin-bottom:16px;color:#adb5bd}
+.value-icon svg{width:24px;height:24px;stroke-width:1.6}
+@media(max-width:700px){.feature-icon{margin-top:18px}}
