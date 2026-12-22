@@ -86,13 +86,13 @@ body {
 .home-title-bar {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   width: 100%;
   min-height: 104px;
-  padding: 24px 32px;
+  padding: 24px max(32px, calc((100% - 1280px) / 2));
   background: #212529;
   border-bottom: 1px solid #343a40;
-  text-align: center;
+  text-align: left;
 }
 
 .home-title-bar h1 {
