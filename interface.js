@@ -51,7 +51,7 @@ function updateModeInterface() {
   teamBuilder.querySelector(".team-builder-heading p").textContent = teamMode
     ? `Chaque équipe peut contenir jusqu'à ${size} joueurs maximum.`
     : "Crée tes équipes et ajoute les joueurs un par un.";
-  teamPlayerInput.placeholder = "Pseudo du joueur";
+  refreshTeamPlayerOptions();
   renderDraftPlayers();
   renderTeams();
 }
@@ -69,6 +69,47 @@ function loadTeams() {
 
 function saveTeams() {
   localStorage.setItem(TEAMS_STORAGE_KEY, JSON.stringify(teams));
+}
+
+function refreshTeamPlayerOptions() {
+  const previousValue = teamPlayerInput.value;
+  const assigned = new Set([
+    ...draftPlayers,
+    ...teams
+      .filter((team) => team.mode === selectedMode)
+      .flatMap((team) => team.players),
+  ].map((name) => name.trim().toLocaleLowerCase("fr")));
+  const availablePlayers = new Map();
+
+  lastMatchesByFile.flat().forEach((entry) => {
+    if (Number(entry.placement) === -1) return;
+    const pseudo = String(entry.pseudo || "").trim();
+    const key = pseudo.toLocaleLowerCase("fr");
+    if (pseudo && !assigned.has(key) && !availablePlayers.has(key)) {
+      availablePlayers.set(key, pseudo);
+    }
+  });
+
+  teamPlayerInput.replaceChildren();
+  const placeholder = document.createElement("option");
+  placeholder.value = "";
+  placeholder.textContent = availablePlayers.size
+    ? "Sélectionner un joueur"
+    : "Aucun joueur disponible, importe des parties";
+  placeholder.disabled = true;
+  placeholder.selected = true;
+  teamPlayerInput.append(placeholder);
+
+  availablePlayers.forEach((pseudo, key) => {
+    const option = document.createElement("option");
+    option.value = pseudo;
+    option.textContent = pseudo;
+    teamPlayerInput.append(option);
+    if (pseudo === previousValue) option.selected = true;
+  });
+
+  teamPlayerInput.disabled = availablePlayers.size === 0;
+  addTeamPlayerButton.disabled = availablePlayers.size === 0;
 }
 
 function renderDraftPlayers() {
@@ -94,6 +135,7 @@ function renderDraftPlayers() {
     remove.addEventListener("click", () => {
       draftPlayers.splice(index, 1);
       renderDraftPlayers();
+      refreshTeamPlayerOptions();
     });
     chip.append(name, remove);
     teamDraftPlayers.append(chip);
@@ -137,6 +179,7 @@ function renderTeams() {
     removeTeam.addEventListener("click", () => {
       teams = teams.filter((item) => item.id !== team.id);
       saveTeams();
+      refreshTeamPlayerOptions();
       renderTeams();
     });
     heading.append(identity, removeTeam);
@@ -190,16 +233,11 @@ function addDraftPlayer() {
   draftPlayers.push(player);
   teamPlayerInput.value = "";
   renderDraftPlayers();
+  refreshTeamPlayerOptions();
   teamPlayerInput.focus();
 }
 
 addTeamPlayerButton.addEventListener("click", addDraftPlayer);
-teamPlayerInput.addEventListener("keydown", (event) => {
-  if (event.key === "Enter") {
-    event.preventDefault();
-    addDraftPlayer();
-  }
-});
 teamForm.addEventListener("submit", (event) => {
   event.preventDefault();
   const name = teamNameInput.value.trim();
@@ -228,6 +266,7 @@ teamForm.addEventListener("submit", (event) => {
   teamPrimaryInput.value = "#718db5";
   draftPlayers = [];
   renderDraftPlayers();
+  refreshTeamPlayerOptions();
   renderTeams();
 });
 
@@ -762,6 +801,7 @@ function renderResults(results, matchesByFile = lastMatchesByFile) {
 async function processFiles() {
   if (selectedFiles.length === 0) {
     lastMatchesByFile = [];
+    refreshTeamPlayerOptions();
     renderResults([], []);
     notice.textContent = "Ajoute au moins un fichier .txt.";
     return;
@@ -780,9 +820,11 @@ async function processFiles() {
 
     const results = calculateSoloResults(allMatches);
     renderResults(results, matchesByFile);
+    refreshTeamPlayerOptions();
     notice.textContent = `${selectedFiles.length} fichier(s) analysé(s) · ${allMatches.length} entrées de joueurs traitées.`;
   } catch (error) {
     lastMatchesByFile = [];
+    refreshTeamPlayerOptions();
     renderResults([], []);
     notice.textContent = `Erreur d'import : ${error.message}`;
   }
