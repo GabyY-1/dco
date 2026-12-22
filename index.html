@@ -1,86 +1,29 @@
 <!doctype html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#17191d">
-  <title>DSC · Dualypse Scoring Calculator</title>
-  <link rel="stylesheet" href="./style.css">
-  <script type="module" src="./interface.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DCO – Tournois</title>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="app-shell">
-    <header class="topbar">
-      <a class="brand" href="#" aria-label="DSC accueil">
-        <span><strong>DSC</strong><small>DUALYPSE SCORING CALCULATOR</small></span>
-      </a>
-    </header>
-    <main>
-      <section class="intro">
-        <h1>Scoring <span>Calculator.</span></h1>
-        <p>Construis ton tournoi et saisis les résultats de chaque manche.</p>
-      </section>
-
-      <section class="panel" aria-labelledby="tournament-title">
-        <div class="section-heading">
-          <div><h2 id="tournament-title">Informations du tournoi</h2></div>
-        </div>
-        <div class="tournament-fields">
-          <label class="field"><span>Nom du tournoi</span><input id="tournament-name" type="text" maxlength="60" placeholder="Ex. Dualypse Cup #1"></label>
-          <label class="field"><span>Date du tournoi</span><input id="tournament-date" type="date"></label>
-        </div>
-      </section>
-
-      <section class="panel" aria-labelledby="players-title">
-        <div class="section-heading">
-          <div><h2 id="players-title">Joueurs</h2></div>
-          <span id="player-count">0 joueur</span>
-        </div>
-        <form id="player-form" class="player-form">
-          <label class="field"><span>Pseudo du joueur</span><input id="player-name" type="text" maxlength="32" placeholder="Entrer un pseudo" autocomplete="off" required></label>
-          <button class="primary-button" type="submit">+ Ajouter le joueur</button>
-        </form>
-        <div id="players-list" class="players-list" aria-live="polite">
-          <p class="empty-state">Ajoute les joueurs qui participent au tournoi.</p>
-        </div>
-      </section>
-
-      <section class="panel" aria-labelledby="matches-title">
-        <div class="section-heading">
-          <div><h2 id="matches-title">Manches</h2></div>
-          <span id="match-count">0 manche</span>
-        </div>
-        <div class="matches-toolbar">
-          <p>Pour chaque manche, renseigne les kills et le placement de chaque joueur.</p>
-          <button id="add-match" class="primary-button" type="button">+ Ajouter une manche</button>
-        </div>
-        <div id="matches-list" class="matches-list" aria-live="polite">
-          <p class="empty-state">Ajoute une manche pour commencer la saisie des résultats.</p>
-        </div>
-      </section>
-
-      <section class="panel results-panel" aria-labelledby="results-title">
-        <div class="section-heading results-heading">
-          <div><h2 id="results-title">Résultats du tournoi</h2></div>
-          <div class="export-actions">
-            <button id="export-svg" class="export-button" type="button" disabled>↓ Classement SVG</button>
-            <button id="export-png" class="export-button" type="button" disabled>↓ Classement PNG</button>
-            <button id="export-graph" class="export-button" type="button" disabled>↓ Graphique</button>
-            <div class="export-all-controls">
-              <select id="export-all-format" class="export-format" aria-label="Format de l'export complet">
-                <option value="svg">SVG</option><option value="png">PNG</option>
-              </select>
-              <button id="export-all" class="export-button export-all-button" type="button" disabled>↓ Exporter tout</button>
-            </div>
-          </div>
-        </div>
-        <div id="leaderboard-preview" class="leaderboard-preview" aria-live="polite">
-          <p>Ajoute des joueurs et saisis au moins une manche pour afficher les résultats.</p>
-        </div>
-        <p class="notice" id="status-message" role="status">Les modifications sont enregistrées automatiquement dans ce navigateur.</p>
-      </section>
-    </main>
-    <footer><span>DSC</span><span>DUALYPSE COMPETITION ORGANISATION</span></footer>
-  </div>
+<header>
+<a href="#accueil"><img src="logo.png" alt="DCO"></a>
+<nav><a href="#accueil">Accueil</a><a href="#tournois">Tournois</a><a href="#classement">Classement</a><a href="#inscription">S’inscrire</a></nav>
+</header>
+<main>
+<section id="accueil" class="hero">
+<div>
+<h1>Ton titre ici</h1>
+<p>Ta description ici.</p>
+</div>
+<img src="logo.png" alt="Logo DCO">
+</section>
+<section id="tournois"><h2>Tournois</h2><div class="c">Les prochains tournois seront annoncés ici.</div></section>
+<section id="classement"><h2>Classement</h2><div class="c">Le classement arrive bientôt.</div></section>
+<section id="inscription"><h2>S’inscrire</h2><div class="c">Inscris-toi sur le Discord DCO avec le bouton « m’enregistrer ».</div></section>
+</main>
+<footer>© <span id="annee">2026</span> Dualypse Competition Organisation</footer>
+<script src="script.js"></script>
 </body>
 </html>
