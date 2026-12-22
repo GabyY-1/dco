@@ -36,7 +36,17 @@ const teamCount = document.querySelector("#team-count");
 const TEAMS_STORAGE_KEY = "dsc-tournament-teams";
 let draftPlayers = [];
 let teams = loadTeams();
-let selectedMode = "solo";
+const MODE_STORAGE_KEY = "dsc-tournament-mode";
+let selectedMode = loadSelectedMode();
+
+function loadSelectedMode() {
+  try {
+    const stored = localStorage.getItem(MODE_STORAGE_KEY);
+    return ["solo", "duo", "squad"].includes(stored) ? stored : "solo";
+  } catch {
+    return "solo";
+  }
+}
 
 function getTeamSize() {
   return selectedMode === "duo" ? 2 : selectedMode === "squad" ? 4 : 0;
@@ -68,7 +78,11 @@ function loadTeams() {
 }
 
 function saveTeams() {
-  localStorage.setItem(TEAMS_STORAGE_KEY, JSON.stringify(teams));
+  try {
+    localStorage.setItem(TEAMS_STORAGE_KEY, JSON.stringify(teams));
+  } catch (error) {
+    console.error("Impossible d'enregistrer les équipes :", error);
+  }
 }
 
 function refreshTeamPlayerOptions() {
@@ -287,6 +301,11 @@ modeButtons.forEach((button) => {
   button.querySelector(".mode-state").textContent = button.dataset.mode === "solo" ? "Individuel" : "Équipes";
   button.addEventListener("click", () => {
     selectedMode = button.dataset.mode;
+    try {
+      localStorage.setItem(MODE_STORAGE_KEY, selectedMode);
+    } catch (error) {
+      console.error("Impossible d'enregistrer le mode :", error);
+    }
     modeButtons.forEach((item) => {
       const active = item === button;
       item.classList.toggle("selected", active);
@@ -300,6 +319,12 @@ modeButtons.forEach((button) => {
     updateModeInterface();
     processFiles();
   });
+});
+
+modeButtons.forEach((button) => {
+  const active = button.dataset.mode === selectedMode;
+  button.classList.toggle("selected", active);
+  button.setAttribute("aria-pressed", String(active));
 });
 
 updateModeInterface();
