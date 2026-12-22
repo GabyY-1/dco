@@ -54,27 +54,6 @@ function createTournamentCard(tournament) {
   join.className = "tournament-button tournament-button-primary";
   join.href = `tournoi.html?id=${encodeURIComponent(tournament.id)}#participer`;
   join.textContent = "Participer";
-  join.addEventListener("click", async (event) => {
-    event.preventDefault();
-
-    try {
-      const response = await fetch("/api/auth/me", {
-        credentials: "same-origin",
-        cache: "no-store"
-      });
-      const data = await response.json();
-
-      if (!data.authenticated) {
-        window.location.href = "/api/auth/discord?mode=login";
-        return;
-      }
-
-      window.location.href = join.href;
-    } catch {
-      window.location.href = "/api/auth/discord?mode=login";
-    }
-  });
-
   actions.append(view, join);
   content.append(title, details, actions);
   card.append(image, content);
