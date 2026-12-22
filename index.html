@@ -5,61 +5,97 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
   <title>Dualypse Competition Organisation</title>
-  <meta name="description" content="Le site officiel de DCO.">
+  <meta name="description" content="Site officiel de Dualypse Competition Organisation (DCO).">
   <meta name="application-name" content="DCO">
   <meta name="author" content="DCO">
   <meta name="publisher" content="DCO">
   <meta name="language" content="French">
   <meta name="content-language" content="fr">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-
   <meta name="theme-color" content="#111111">
   <meta name="color-scheme" content="dark">
   <meta name="msapplication-TileColor" content="#111111">
   <meta name="format-detection" content="telephone=no">
-
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+
+  <link rel="canonical" href="https://dco.smlf.dev/">
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="apple-touch-icon" href="assets/logo.png">
+  <link rel="stylesheet" href="styles.css">
 
   <meta property="og:type" content="website">
   <meta property="og:locale" content="fr_FR">
   <meta property="og:site_name" content="DCO">
   <meta property="og:title" content="Dualypse Competition Organisation">
-  <meta property="og:description" content="Le site officiel de DCO.">
-  <meta property="og:image" content="assets/logo.png">
+  <meta property="og:description" content="Site officiel de Dualypse Competition Organisation (DCO).">
+  <meta property="og:url" content="https://dco.smlf.dev/">
+  <meta property="og:image" content="https://dco.smlf.dev/assets/logo.png">
   <meta property="og:image:alt" content="Logo de DCO">
 
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Dualypse Competition Organisation">
-  <meta name="twitter:description" content="Le site officiel de DCO.">
-  <meta name="twitter:image" content="assets/logo.png">
+  <meta name="twitter:description" content="Site officiel de Dualypse Competition Organisation (DCO).">
+  <meta name="twitter:image" content="https://dco.smlf.dev/assets/logo.png">
   <meta name="twitter:image:alt" content="Logo de DCO">
-
-  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
-  <link rel="icon" type="image/png" href="assets/logo.png">
-  <link rel="apple-touch-icon" href="assets/logo.png">
-  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Aller au contenu</a>
+
   <header class="site-header">
     <nav class="navbar" aria-label="Navigation principale">
       <a class="brand" href="./" aria-label="DCO, accueil" aria-current="page">
-        <img class="brand-logo" src="assets/logo.svg" alt="Logo DCO">
+        <img class="brand-logo" src="assets/logo.svg" alt="">
+        <span class="brand-name">DCO</span>
       </a>
+
+      <div class="nav-links">
+        <a class="nav-link" href="#accueil" aria-current="page">Accueil</a>
+        <a class="nav-link" href="#organisation">L'organisation</a>
+      </div>
     </nav>
   </header>
 
   <main id="main-content">
-    <section class="home-hero" aria-labelledby="home-title">
+    <section class="home-hero" id="accueil" aria-labelledby="home-title">
       <img
         class="home-banner"
         src="assets/banniere-acceuil.png"
         alt="Bannière de présentation de DCO"
+        fetchpriority="high"
       >
       <div class="home-title-bar">
+        <p class="eyebrow">DCO · Depuis 2026</p>
         <h1 id="home-title">Dualypse Competition Organisation</h1>
       </div>
     </section>
+
+    <section class="about-section" id="organisation" aria-labelledby="about-title">
+      <div class="section-content">
+        <p class="section-kicker">À PROPOS</p>
+        <h2 id="about-title">L'organisation derrière DCO.</h2>
+        <p class="about-copy">
+          Dualypse Competition Organisation, ou DCO, est une organisation dédiée
+          à l'univers compétitif de Dualypse. Ce site constitue son espace officiel
+          et accueillera les informations et services de l'organisation.
+        </p>
+      </div>
+    </section>
   </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <a class="footer-brand" href="./" aria-label="DCO, retour à l'accueil">
+        <img src="assets/logo.svg" alt="">
+        <span>DCO</span>
+      </a>
+      <p class="copyright">© <span id="current-year">2026</span> Dualypse Competition Organisation.</p>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById("current-year").textContent = new Date().getFullYear();
+  </script>
 </body>
 </html>
