@@ -60,6 +60,26 @@ body {
   object-fit: contain;
 }
 
+.navbar-links {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+  margin-right: 24px;
+}
+
+.navbar-link {
+  color: #adb5bd;
+  font-size: 0.94rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 140ms ease;
+}
+
+.navbar-link:hover,
+.navbar-link[aria-current="page"] {
+  color: #e9ecef;
+}
+
 .navbar-actions {
   display: flex;
   align-items: center;
@@ -176,6 +196,218 @@ body {
   font-weight: 750;
   line-height: 1.2;
   letter-spacing: -0.035em;
+}
+
+
+/* Pages tournois */
+.tournaments-main {
+  width: min(100% - 64px, 1180px);
+  margin: 0 auto;
+  padding: 64px 0 90px;
+}
+
+.tournaments-heading {
+  margin-bottom: 34px;
+}
+
+.eyebrow {
+  margin: 0 0 12px;
+  color: #adb5bd;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.tournaments-heading h1 {
+  margin: 0;
+  color: #e9ecef;
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 760;
+  letter-spacing: -0.045em;
+}
+
+.tournaments-heading > p:last-child {
+  margin: 12px 0 0;
+  color: #adb5bd;
+  font-size: 1rem;
+}
+
+.tournament-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+  gap: 22px;
+}
+
+.tournament-card {
+  overflow: hidden;
+  border: 1px solid #343a40;
+  border-radius: 10px;
+  background: #191919;
+}
+
+.tournament-card-image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: #212529;
+}
+
+.tournament-card-content {
+  padding: 20px;
+}
+
+.tournament-card h2 {
+  margin: 0 0 18px;
+  color: #e9ecef;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.tournament-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.tournament-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.tournament-detail span {
+  color: #868e96;
+  font-size: 0.78rem;
+}
+
+.tournament-detail strong {
+  overflow-wrap: anywhere;
+  color: #e9ecef;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.tournament-card-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.tournament-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 17px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 650;
+  text-decoration: none;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.tournament-button-primary {
+  color: #212529;
+  background: #e9ecef;
+}
+
+.tournament-button-primary:hover {
+  background: #ced4da;
+}
+
+.tournament-button-secondary {
+  color: #e9ecef;
+  background: #343a40;
+  border-color: #495057;
+}
+
+.tournament-button-secondary:hover {
+  background: #41484f;
+}
+
+.tournaments-empty {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 30px;
+  border: 1px solid #343a40;
+  border-radius: 8px;
+  color: #adb5bd;
+  text-align: center;
+}
+
+.back-link {
+  display: inline-block;
+  margin-bottom: 28px;
+  color: #adb5bd;
+  text-decoration: none;
+}
+
+.back-link:hover {
+  color: #e9ecef;
+}
+
+.tournament-detail-page {
+  max-width: 900px;
+}
+
+.tournament-detail-image {
+  display: block;
+  width: 100%;
+  max-height: 440px;
+  margin-bottom: 28px;
+  border-radius: 10px;
+  object-fit: cover;
+  background: #212529;
+}
+
+.tournament-detail-page > h1 {
+  margin: 0 0 26px;
+  color: #e9ecef;
+  font-size: clamp(1.8rem, 4vw, 2.7rem);
+  letter-spacing: -0.04em;
+}
+
+.tournament-detail-list {
+  max-width: 560px;
+  padding: 22px;
+  border: 1px solid #343a40;
+  border-radius: 8px;
+  background: #191919;
+}
+
+.participation-section {
+  margin-top: 34px;
+  padding-top: 24px;
+  border-top: 1px solid #343a40;
+}
+
+.participation-section h2 {
+  margin: 0 0 10px;
+  color: #e9ecef;
+}
+
+.participation-section p {
+  margin: 0;
+  color: #adb5bd;
+}
+
+@media (max-width: 600px) {
+  .navbar-links {
+    margin-right: 12px;
+  }
+
+  .navbar-link {
+    font-size: 0.85rem;
+  }
+
+  .tournaments-main {
+    width: calc(100% - 40px);
+    padding: 42px 0 64px;
+  }
 }
 
 @media (max-width: 600px) {
