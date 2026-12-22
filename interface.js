@@ -71,7 +71,7 @@ function addPlayer(pseudo) {
   }
   playerNameInput.setCustomValidity("");
   players.push(pseudo);
-  matches.forEach((match) => { match.entries[pseudo] = { kills: 0, placement: -1 }; });
+  matches.forEach((match) => { match.entries[pseudo] = { participated: false, kills: 0, placement: -1 }; });
   playerNameInput.value = "";
   saveState();
   renderPlayers();
