@@ -553,73 +553,135 @@ function collectGraphPlayers(matchesByFile) {
 function generateKillsGraphSvg(matchesByFile) {
   const players = collectGraphPlayers(matchesByFile);
   const tournament = getTournamentInfo();
-  const width = Math.max(1400, 220 + Math.max(players.length, 1) * 75);
-  const height = 570;
-  const baseline = 420;
-  const chartHeight = 252;
+  const width = 1400;
+  const left = 250;
+  const right = 95;
+  const chartWidth = width - left - right;
+  const rowHeight = 34;
+  const groupGap = 24;
+  const top = 145;
   const maxKills = Math.max(1, ...players.map((player) => player.totalKills));
-  const scale = chartHeight / maxKills;
-  const barWidth = 46;
-  const startX = 110;
-  const stepX = 75;
-  const shades = ["#555b63", "#858c95", "#c2c7ce", "#6d747d", "#a4abb3", "#41474f", "#d0d4da"];
+  const tickStep = Math.max(1, Math.ceil(maxKills / 5));
+  const maxAxis = Math.ceil(maxKills / tickStep) * tickStep;
+  const scale = chartWidth / maxAxis;
 
-  const tickValues = [...new Set([0, Math.round(maxKills / 3), Math.round((maxKills * 2) / 3), maxKills])].sort((a, b) => a - b);
-  const gridSvg = tickValues.map((value) => {
-    const y = baseline - value * scale;
-    return `
-      <line x1="85" y1="${y}" x2="${width - 55}" y2="${y}" class="${value === 0 ? "baseline" : "grid"}"/>
-      <text x="68" y="${y + 4}" text-anchor="end" class="axis">${value}</text>
-    `;
-  }).join("");
-
-  const barsSvg = players.map((player, index) => {
-    const x = startX + index * stepX;
-    let accumulatedKills = 0;
-
-    const segments = player.killsByMatch.map((kills, matchIndex) => {
-      if (!kills) return "";
-      const segmentHeight = kills * scale;
-      const y = baseline - (accumulatedKills + kills) * scale;
-      accumulatedKills += kills;
-      return `<rect x="${x}" y="${y.toFixed(2)}" width="${barWidth}" height="${segmentHeight.toFixed(2)}" rx="2" fill="${shades[matchIndex % shades.length]}"/>`;
+  function shadeColor(hex, amount) {
+    const safe = /^#[0-9a-f]{6}$/i.test(hex) ? hex : "#718db5";
+    const value = safe.slice(1);
+    const channels = [0, 2, 4].map((index) => parseInt(value.slice(index, index + 2), 16));
+    return "#" + channels.map((channel) => {
+      const target = amount >= 0 ? 255 : 0;
+      const result = Math.round(channel + (target - channel) * Math.abs(amount));
+      return result.toString(16).padStart(2, "0");
     }).join("");
+  }
 
-    const totalY = baseline - player.totalKills * scale - 12;
-    const labelX = x + barWidth / 2;
+  const resultByPseudo = new Map(
+    players.map((player) => [player.pseudo.trim().toLocaleLowerCase("fr"), player])
+  );
+  const assigned = new Set();
+  const groups = teams
+    .filter((team) => team.mode === selectedMode)
+    .map((team) => {
+      const members = team.players
+        .map((pseudo) => {
+          const key = pseudo.trim().toLocaleLowerCase("fr");
+          const player = resultByPseudo.get(key);
+          if (!player || assigned.has(key)) return null;
+          assigned.add(key);
+          return player;
+        })
+        .filter(Boolean)
+        .sort((a, b) => b.totalKills - a.totalKills || a.pseudo.localeCompare(b.pseudo, "fr"));
+      return { name: team.name, color: team.primary, members };
+    })
+    .filter((team) => team.members.length);
 
-    return `
-      ${segments}
-      <text x="${labelX}" y="${totalY.toFixed(2)}" text-anchor="middle" class="total">${player.totalKills}</text>
-      <text x="${labelX}" y="465" text-anchor="end" transform="rotate(-45 ${labelX} 465)" class="player">${escapeXml(player.pseudo)}</text>
-    `;
-  }).join("");
+  const unassigned = players
+    .filter((player) => !assigned.has(player.pseudo.trim().toLocaleLowerCase("fr")))
+    .sort((a, b) => b.totalKills - a.totalKills || a.pseudo.localeCompare(b.pseudo, "fr"));
+
+  if (unassigned.length) {
+    groups.push({ name: "Joueurs non assignés", color: "#737b86", members: unassigned });
+  }
+
+  const rows = [];
+  let cursorY = top;
+
+  groups.forEach((group) => {
+    const color = /^#[0-9a-f]{6}$/i.test(group.color) ? group.color : "#718db5";
+    const labelY = cursorY;
+    const firstRowY = labelY + 27;
+
+    rows.push(
+      '<text x="54" y="' + labelY + '" class="team-label" fill="' + color + '">' + escapeXml(group.name) + '</text>'
+    );
+
+    group.members.forEach((player, index) => {
+      const y = firstRowY + index * rowHeight;
+      const barY = y - 13;
+      const barHeight = 17;
+      let offsetX = left;
+
+      const segments = player.killsByMatch.map((kills, matchIndex) => {
+        if (!kills) return "";
+        const amount = Math.max(0, kills * scale);
+        const progress = matchesByFile.length <= 1 ? 0 : matchIndex / (matchesByFile.length - 1);
+        const fill = shadeColor(color, -0.48 + progress * 0.62);
+        const segment = '<rect x="' + offsetX.toFixed(2) + '" y="' + barY + '" width="' + amount.toFixed(2) + '" height="' + barHeight + '" fill="' + fill + '"/>';
+        offsetX += amount;
+        return segment;
+      }).join("");
+
+      rows.push(
+        '<text x="54" y="' + y + '" class="player">' + escapeXml(player.pseudo) + '</text>' +
+        segments +
+        '<text x="' + Math.min(width - 48, offsetX + 12).toFixed(2) + '" y="' + y + '" class="total">' + player.totalKills + '</text>'
+      );
+    });
+
+    const lastPlayerY = firstRowY + (group.members.length - 1) * rowHeight - 13 + 17;
+    rows.push('<path d="M30 ' + (labelY + 4) + 'V' + lastPlayerY + '" stroke="' + color + '" stroke-width="3" fill="none"/>');
+    cursorY += group.members.length * rowHeight + groupGap + 27;
+  });
+
+  const height = Math.max(260, cursorY + 28);
+  const ticks = [];
+  for (let value = 0; value <= maxAxis; value += tickStep) {
+    const x = left + value * scale;
+    ticks.push(
+      '<line x1="' + x + '" y1="112" x2="' + x + '" y2="' + (height - 24) + '" class="' + (value === 0 ? "baseline" : "grid") + '"/>' +
+      '<text x="' + x + '" y="98" text-anchor="middle" class="axis">' + value + '</text>'
+    );
+  }
 
   const emptyMessage = players.length
     ? ""
-    : '<text x="700" y="285" text-anchor="middle" class="empty">Il faut au moins 2 parties pour afficher les joueurs.</text>';
+    : '<text x="700" y="220" text-anchor="middle" class="empty">Il faut au moins 2 parties avec des kills pour afficher le graphique.</text>';
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
-  <style>
-    text{font-family:Arial,Helvetica,sans-serif}
-    .tournament-name{font-size:21px;font-weight:700;fill:#e1e4e8}
-    .tournament-date{font-size:12px;fill:#9299a1}
-    .axis{font-size:12px;fill:#858b94}
-    .player{font-size:11px;fill:#bfc3c9}
-    .total{font-size:13px;font-weight:600;fill:#e4e6e9}
-    .grid{stroke:#34383e;stroke-width:1}
-    .baseline{stroke:#555b63;stroke-width:1.2}
-    .empty{font-size:14px;fill:#858b94}
-  </style>
-  <rect width="${width}" height="${height}" rx="12" fill="#17191c"/>
-  <text x="55" y="48" class="tournament-name">${tournament.name}</text>
-  <text x="55" y="70" class="tournament-date">${tournament.date}</text>
-  ${gridSvg}
-  ${barsSvg}
-  ${emptyMessage}
-</svg>`;
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="' + width + '" height="' + height + '" viewBox="0 0 ' + width + ' ' + height + '">' +
+  '<style>' +
+    'text{font-family:Arial,Helvetica,sans-serif}' +
+    '.tournament-name{font-size:21px;font-weight:700;fill:#e1e4e8}' +
+    '.tournament-date{font-size:12px;fill:#9299a1}' +
+    '.axis{font-size:11px;fill:#858b94}' +
+    '.player{font-size:12px;font-weight:600;fill:#c6cbd1}' +
+    '.total{font-size:12px;font-weight:700;fill:#e4e6e9}' +
+    '.team-label{font-size:11px;font-weight:700}' +
+    '.grid{stroke:#34383e;stroke-width:1}' +
+    '.baseline{stroke:#555b63;stroke-width:1.2}' +
+    '.empty{font-size:14px;fill:#858b94}' +
+  '</style>' +
+  '<rect width="' + width + '" height="' + height + '" fill="#17191c"/>' +
+  '<text x="54" y="48" class="tournament-name">' + tournament.name + '</text>' +
+  '<text x="54" y="70" class="tournament-date">' + tournament.date + '</text>' +
+  '<text x="54" y="98" class="axis">Kills</text>' +
+  '<text x="' + (width - 54) + '" y="48" text-anchor="end" class="axis">M1 foncée · dernière manche claire</text>' +
+  ticks.join("") +
+  rows.join("") +
+  emptyMessage +
+  '</svg>';
 }
-
 function extractSvg(svg) {
   const match = svg.match(/^<svg[^>]*>([\s\S]*)<\/svg>$/);
   const width = Number(svg.match(/\bwidth="(\d+)"/)?.[1]);
