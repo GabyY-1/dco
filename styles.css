@@ -79,6 +79,7 @@ body {
   font-size: 0.9rem;
   font-weight: 650;
   line-height: 1;
+  text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
   transition: background-color 140ms ease, border-color 140ms ease, transform 140ms ease;
@@ -118,6 +119,24 @@ body {
 
 .nav-discord-icon-light {
   filter: brightness(0) invert(1);
+}
+
+.profile-indicator {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid #41484f;
+  border-radius: 50%;
+  background: #343a40;
+}
+
+.profile-indicator img {
+  display: block;
+  width: 23px;
+  height: 23px;
+  object-fit: contain;
 }
 
 #main-content {
@@ -184,6 +203,11 @@ body {
   .nav-discord-icon {
     width: 16px;
     height: 16px;
+  }
+
+  .profile-indicator {
+    width: 40px;
+    height: 40px;
   }
 
   #main-content {
