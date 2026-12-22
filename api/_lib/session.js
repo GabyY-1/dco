@@ -95,20 +95,35 @@ function cookieOptions(maxAge) {
   ].join("; ");
 }
 
+function appendCookie(res, cookie) {
+  const current = res.getHeader("Set-Cookie");
+  const cookies = current
+    ? (Array.isArray(current) ? current : [current])
+    : [];
+
+  res.setHeader("Set-Cookie", [...cookies, cookie]);
+}
+
 function setSessionCookie(res, token) {
-  res.setHeader("Set-Cookie", `${SESSION_COOKIE}=${encodeURIComponent(token)}; ${cookieOptions(SESSION_DURATION)}`);
+  appendCookie(
+    res,
+    `${SESSION_COOKIE}=${encodeURIComponent(token)}; ${cookieOptions(SESSION_DURATION)}`
+  );
 }
 
 function clearSessionCookie(res) {
-  res.setHeader("Set-Cookie", `${SESSION_COOKIE}=; ${cookieOptions(0)}`);
+  appendCookie(res, `${SESSION_COOKIE}=; ${cookieOptions(0)}`);
 }
 
 function setStateCookie(res, state) {
-  res.setHeader("Set-Cookie", `${STATE_COOKIE}=${encodeURIComponent(state)}; ${cookieOptions(600)}`);
+  appendCookie(
+    res,
+    `${STATE_COOKIE}=${encodeURIComponent(state)}; ${cookieOptions(600)}`
+  );
 }
 
 function clearStateCookie(res) {
-  res.setHeader("Set-Cookie", `${STATE_COOKIE}=; ${cookieOptions(0)}`);
+  appendCookie(res, `${STATE_COOKIE}=; ${cookieOptions(0)}`);
 }
 
 module.exports = {
