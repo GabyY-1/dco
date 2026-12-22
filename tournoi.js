@@ -1,7 +1,4 @@
-const tournaments = [
-  // Garde les mêmes informations que dans tournois.js.
-  // Les tournois seront centralisés dans un fichier partagé lors de la prochaine étape.
-];
+const tournaments = window.DCO_TOURNOIS || [];
 
 const container = document.getElementById("tournament-detail");
 const tournamentId = new URLSearchParams(window.location.search).get("id");
