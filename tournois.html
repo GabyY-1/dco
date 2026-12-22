@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tournois | DCO</title>
+  <meta name="description" content="Découvre les tournois organisés par DCO et participe à la compétition.">
+  <meta name="theme-color" content="#111111">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+  <link rel="stylesheet" href="styles.css">
+  <script src="auth.js" defer></script>
+  <script src="tournois.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <nav class="navbar" aria-label="Navigation principale">
+      <a class="brand" href="./" aria-label="DCO, accueil">
+        <img class="brand-logo" src="assets/logo.svg" alt="Logo DCO">
+      </a>
+      <div class="navbar-links">
+        <a class="navbar-link" href="tournois.html" aria-current="page">Tournois</a>
+      </div>
+      <div class="navbar-actions" id="navbar-actions">
+        <a class="nav-button nav-button-login" href="/api/auth/discord?mode=login">
+          <img src="assets/discord-sombre.svg" alt="" class="nav-discord-icon nav-discord-icon-light">
+          <span>Connexion</span>
+        </a>
+        <a class="nav-button nav-button-register" href="/api/auth/discord?mode=register">
+          <img src="assets/discord-sombre.svg" alt="" class="nav-discord-icon">
+          <span>Inscription</span>
+        </a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main-content" class="tournaments-main">
+    <section class="tournaments-heading">
+      <p class="eyebrow">DCO · COMPÉTITION</p>
+      <h1>Tournois</h1>
+      <p>Découvre les compétitions et trouve ton prochain défi.</p>
+    </section>
+    <section class="tournament-grid" id="tournament-grid" aria-label="Liste des tournois">
+      <p class="tournaments-empty">Chargement des tournois…</p>
+    </section>
+  </main>
+</body>
+</html>
