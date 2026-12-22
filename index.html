@@ -50,9 +50,12 @@
         <span class="brand-name">DCO</span>
       </a>
 
-      <div class="nav-links">
-        <a class="nav-link" href="#accueil" aria-current="page">Accueil</a>
-        <a class="nav-link" href="#organisation">L'organisation</a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Ouvrir le menu"><span></span><span></span></button>
+      <div class="nav-links" id="nav-links">
+        <a class="nav-link" href="index.html" aria-current="page">Accueil</a>
+        <a class="nav-link" href="organisation.html">Organisation</a>
+        <a class="nav-link" href="valeurs.html">Nos valeurs</a>
+        <a class="nav-link" href="equipe.html">Équipe</a>
       </div>
     </nav>
   </header>
@@ -71,28 +74,30 @@
       </div>
     </section>
 
-    <section class="about-section" id="organisation" aria-labelledby="about-title">
-      <div class="section-content">
-        <p class="section-kicker">À PROPOS</p>
-        <h2 id="about-title">L'organisation derrière DCO.</h2>
-        <p class="about-copy">
-          Dualypse Competition Organisation, ou DCO, est une organisation dédiée
-          à l'univers compétitif de Dualypse. Ce site constitue son espace officiel
-          et accueillera les informations et services de l'organisation.
-        </p>
+    <section class="content-section home-about" id="organisation" aria-labelledby="about-title">
+      <div class="content-wrap split-layout">
+        <div><p class="section-kicker">BIENVENUE CHEZ DCO</p><h2 id="about-title">La compétition, avec un esprit collectif.</h2></div>
+        <div class="prose"><p>Dualypse Competition Organisation est une organisation dédiée à l'univers compétitif de Dualypse. Nous voulons construire un environnement structuré, convivial et tourné vers la progression.</p><a class="text-link" href="organisation.html">Découvrir l'organisation <span aria-hidden="true">↗</span></a></div>
+      </div>
+    </section>
+    <section class="content-section content-section-muted">
+      <div class="content-wrap">
+        <p class="section-kicker">CE QUI NOUS GUIDE</p><h2>Un état d'esprit avant tout.</h2>
+        <div class="feature-grid">
+          <article class="feature-card"><span class="feature-index">01</span><h3>Convivialité</h3><p>Un environnement respectueux où chacun peut trouver sa place.</p></article>
+          <article class="feature-card"><span class="feature-index">02</span><h3>Travail d'équipe</h3><p>La cohésion et la communication font avancer le collectif.</p></article>
+          <article class="feature-card"><span class="feature-index">03</span><h3>Amélioration</h3><p>Apprendre de chaque expérience et progresser ensemble.</p></article>
+        </div>
+        <a class="text-link" href="valeurs.html">En savoir plus sur nos valeurs <span aria-hidden="true">↗</span></a>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="footer-inner">
-      <a class="footer-brand" href="./" aria-label="DCO, retour à l'accueil">
-        <img src="assets/logo.svg" alt="">
-        <span>DCO</span>
-      </a>
-      <p class="copyright">© <span id="current-year">2026</span> Dualypse Competition Organisation.</p>
-    </div>
-  </footer>
+  <footer class="site-footer"><div class="footer-inner">
+      <a class="footer-brand" href="index.html" aria-label="DCO, retour à l'accueil"><img src="assets/logo.svg" alt=""><span>DCO</span></a>
+      <div class="footer-nav"><a href="organisation.html">Organisation</a><a href="valeurs.html">Nos valeurs</a><a href="equipe.html">Équipe</a></div>
+      <p class="copyright">© <span class="current-year">2026</span> Dualypse Competition Organisation.</p>
+    </div></footer><script src="script.js"></script>
 
   <script>
     document.getElementById("current-year").textContent = new Date().getFullYear();
