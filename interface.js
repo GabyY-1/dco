@@ -48,7 +48,7 @@ function updateModeInterface() {
   const title = selectedMode === "duo" ? "Équipes Duo" : "Équipes Squad";
   document.querySelector("#teams-title").textContent = teamMode ? title : "Équipes du tournoi";
   teamBuilder.querySelector(".team-builder-heading p").textContent = teamMode
-    ? `Chaque équipe doit contenir exactement ${size} joueurs.`
+    ? `Chaque équipe peut contenir jusqu'à ${size} joueurs maximum.`
     : "Crée tes équipes et ajoute les joueurs un par un.";
   teamPlayerInput.placeholder = "Pseudo du joueur";
   renderDraftPlayers();
@@ -102,7 +102,7 @@ function renderDraftPlayers() {
 function renderTeams() {
   teamsList.replaceChildren();
   const visibleTeams = teams.filter((team) => !team.mode || team.mode === selectedMode);
-  teamCount.textContent = `${visibleTeams.length} équipe${visibleTeams.length > 1 ? "s" : ""}`;
+  teamCount.textContent = `${visibleTeams.length} équipe${visibleTeams.length > 1 ? "s" : ""} · ${getTeamSize()} joueurs max.`;
 
   if (!visibleTeams.length) {
     const empty = document.createElement("p");
@@ -170,9 +170,18 @@ function addDraftPlayer() {
     teamPlayerInput.reportValidity();
     return;
   }
-  const exists = draftPlayers.some((name) => name.toLocaleLowerCase("fr") === player.toLocaleLowerCase("fr"));
-  if (exists) {
-    teamPlayerInput.setCustomValidity("Ce joueur est déjà dans cette équipe.");
+  const normalizedPlayer = player.toLocaleLowerCase("fr");
+  const existsInDraft = draftPlayers.some((name) => name.toLocaleLowerCase("fr") === normalizedPlayer);
+  const existsInAnotherTeam = teams.some((team) =>
+    team.mode === selectedMode &&
+    team.players.some((name) => name.toLocaleLowerCase("fr") === normalizedPlayer)
+  );
+  if (existsInDraft || existsInAnotherTeam) {
+    teamPlayerInput.setCustomValidity(
+      existsInAnotherTeam
+        ? "Ce joueur appartient déjà à une équipe de ce mode."
+        : "Ce joueur est déjà dans cette équipe."
+    );
     teamPlayerInput.reportValidity();
     return;
   }
@@ -194,8 +203,8 @@ teamForm.addEventListener("submit", (event) => {
   event.preventDefault();
   const name = teamNameInput.value.trim();
   if (!name) return;
-  if (draftPlayers.length !== getTeamSize()) {
-    teamPlayerInput.setCustomValidity(`Ajoute exactement ${getTeamSize()} joueurs avant de créer cette équipe.`);
+  if (draftPlayers.length === 0 || draftPlayers.length > getTeamSize()) {
+    teamPlayerInput.setCustomValidity(`Ajoute entre 1 et ${getTeamSize()} joueurs avant de créer cette équipe.`);
     teamPlayerInput.reportValidity();
     return;
   }
@@ -240,6 +249,7 @@ modeButtons.forEach((button) => {
     teamForm.reset();
     teamPrimaryInput.value = "#718db5";
     updateModeInterface();
+    processFiles();
   });
 });
 
@@ -345,6 +355,151 @@ function generateLeaderboardSvg(results) {
   ${headerSvg}
   <path d="M0 98H${width}" stroke="#42464c" stroke-width="1"/>
   ${rowsSvg}
+</svg>`;
+}
+
+
+function generateTeamLeaderboardSvg(results) {
+  const width = 1100;
+  const tournament = getTournamentInfo();
+  const resultByPseudo = new Map(
+    results.map((player) => [player.pseudo.trim().toLocaleLowerCase("fr"), player])
+  );
+  const assignedPlayers = new Set();
+  const visibleTeams = teams
+    .filter((team) => team.mode === selectedMode)
+    .map((team) => {
+      const members = team.players
+        .map((pseudo) => {
+          const key = pseudo.trim().toLocaleLowerCase("fr");
+          const player = resultByPseudo.get(key);
+          if (!player || player.points_total <= 0 || assignedPlayers.has(key)) return null;
+          assignedPlayers.add(key);
+          return player;
+        })
+        .filter(Boolean)
+        .sort((a, b) =>
+          b.points_total - a.points_total ||
+          b.points_placement - a.points_placement ||
+          b.kills_total - a.kills_total ||
+          a.pseudo.localeCompare(b.pseudo, "fr")
+        );
+
+      return {
+        ...team,
+        members,
+        total: members.reduce((sum, player) => sum + player.points_total, 0),
+        kills: members.reduce((sum, player) => sum + player.kills_total, 0),
+      };
+    })
+    .filter((team) => team.members.length > 0)
+    .sort((a, b) =>
+      b.total - a.total ||
+      b.kills - a.kills ||
+      a.name.localeCompare(b.name, "fr")
+    );
+
+  const unassignedPlayers = results
+    .filter((player) =>
+      player.points_total > 0 &&
+      !assignedPlayers.has(player.pseudo.trim().toLocaleLowerCase("fr"))
+    )
+    .sort((a, b) =>
+      b.points_total - a.points_total ||
+      b.points_placement - a.points_placement ||
+      b.kills_total - a.kills_total ||
+      a.pseudo.localeCompare(b.pseudo, "fr")
+    );
+
+  const headers = [
+    { label: "Rang", x: 22, anchor: "start" },
+    { label: "Joueur", x: 86, anchor: "start" },
+    { label: "Parties", x: 530, anchor: "middle" },
+    { label: "Kills total", x: 650, anchor: "middle" },
+    { label: "Points kills", x: 770, anchor: "middle" },
+    { label: "Place pts", x: 890, anchor: "middle" },
+    { label: "Total pts", x: 1015, anchor: "middle" },
+  ];
+
+  const headerSvg = headers.map(({ label, x, anchor }) =>
+    `<text x="${x}" y="80" text-anchor="${anchor}" class="header">${label}</text>`
+  ).join("");
+
+  const rowSvg = [];
+  const labelSvg = [];
+  const teamLines = [];
+  let rank = 0;
+  let cursorY = 126;
+  let contentBottom = 105;
+
+  function appendPlayerRow(player, y) {
+    rank += 1;
+    contentBottom = Math.max(contentBottom, y + 15);
+    const rankColor = rank === 1 ? "#e0e3e7" : rank === 2 ? "#bfc5cc" : rank === 3 ? "#9299a1" : "#858c95";
+    const nameColor = rank <= 3 ? "#e1e4e8" : "#c6cbd1";
+    const totalColor = rank <= 3 ? "#e1e4e8" : "#c6cbd1";
+
+    rowSvg.push(`
+      <text x="22" y="${y}" class="rank" fill="${rankColor}">${rank}</text>
+      <text x="86" y="${y}" class="player" fill="${nameColor}">${escapeXml(player.pseudo)}</text>
+      <text x="530" y="${y}" text-anchor="middle" class="value">${player.parties_jouees}</text>
+      <text x="650" y="${y}" text-anchor="middle" class="value">${player.kills_total}</text>
+      <text x="770" y="${y}" text-anchor="middle" class="value">${player.points_kills}</text>
+      <text x="890" y="${y}" text-anchor="middle" class="value">${player.points_placement}</text>
+      <text x="1015" y="${y}" text-anchor="middle" class="total" fill="${totalColor}">${player.points_total}</text>
+      <path d="M0 ${y + 15}H${width}" class="separator"/>
+    `);
+  }
+
+  visibleTeams.forEach((team) => {
+    const labelY = cursorY;
+    const firstRowY = labelY + 27;
+    const safeColor = /^#[0-9a-f]{6}$/i.test(team.primary) ? team.primary : "#718db5";
+
+    labelSvg.push(
+      `<text x="22" y="${labelY}" class="team-label" fill="${safeColor}">${escapeXml(team.name)}</text>`
+    );
+
+    team.members.forEach((player, index) => {
+      appendPlayerRow(player, firstRowY + index * 42);
+    });
+
+    const lastRowY = firstRowY + (team.members.length - 1) * 42;
+    teamLines.push(
+      `<path d="M9 ${labelY + 5}V${lastRowY + 15}" stroke="${safeColor}"/>`
+    );
+    cursorY = lastRowY + 42;
+  });
+
+  unassignedPlayers.forEach((player) => {
+    const y = cursorY + (visibleTeams.length ? 27 : 0);
+    appendPlayerRow(player, y);
+    cursorY = y + 42;
+  });
+
+  const height = Math.max(165, contentBottom + 15);
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+  <style>
+    text{font-family:Arial,Helvetica,sans-serif}
+    .tournament-name{font-size:21px;font-weight:700;fill:#e1e4e8}
+    .tournament-date{font-size:12px;fill:#9299a1}
+    .header{font-size:12px;font-weight:600;letter-spacing:.25px;fill:#9299a1}
+    .rank{font-size:15px;font-weight:700}
+    .player{font-size:16px;font-weight:600}
+    .value{font-size:15px;fill:#c6cbd1}
+    .total{font-size:16px;font-weight:700}
+    .separator{stroke:#30343a;stroke-width:1}
+    .team-label{font-size:11px;font-weight:700}
+  </style>
+  <rect width="${width}" height="${height}" fill="#17191c"/>
+  <text x="22" y="30" class="tournament-name">${tournament.name}</text>
+  <text x="22" y="51" class="tournament-date">${tournament.date}</text>
+  ${headerSvg}
+  <path d="M0 98H${width}" stroke="#42464c" stroke-width="1"/>
+  ${rowSvg.join("")}
+  <g fill="none" stroke-width="3" stroke-linecap="butt">${teamLines.join("")}</g>
+  ${labelSvg.join("")}
 </svg>`;
 }
 
@@ -508,7 +663,11 @@ function renderLeaderboard(results, matchesByFile = lastMatchesByFile) {
   lastMatchesByFile = matchesByFile;
 
   const rankedResults = results.filter((player) => player.points_total > 0);
-  currentLeaderboardSvg = rankedResults.length ? generateLeaderboardSvg(rankedResults) : "";
+  currentLeaderboardSvg = rankedResults.length
+    ? selectedMode === "solo"
+      ? generateLeaderboardSvg(rankedResults)
+      : generateTeamLeaderboardSvg(rankedResults)
+    : "";
   currentGraphSvg = matchesByFile.length ? generateKillsGraphSvg(matchesByFile) : "";
   currentCombinedSvg = currentLeaderboardSvg && currentGraphSvg
     ? generateCombinedSvg(currentLeaderboardSvg, currentGraphSvg)
