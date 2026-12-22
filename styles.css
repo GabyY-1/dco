@@ -69,6 +69,41 @@ body {
   min-height: calc(100vh - 76px);
 }
 
+.home-hero {
+  width: 100%;
+  margin: 0;
+}
+
+.home-banner {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 620px;
+  object-fit: cover;
+  object-position: center;
+}
+
+.home-title-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 104px;
+  padding: 24px 32px;
+  background: #212529;
+  border-bottom: 1px solid #343a40;
+  text-align: center;
+}
+
+.home-title-bar h1 {
+  margin: 0;
+  color: #e9ecef;
+  font-size: clamp(1.35rem, 3vw, 2.25rem);
+  font-weight: 750;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+}
+
 @media (max-width: 600px) {
   .navbar {
     width: calc(100% - 40px);
@@ -82,5 +117,14 @@ body {
 
   #main-content {
     min-height: calc(100vh - 68px);
+  }
+
+  .home-banner {
+    max-height: 360px;
+  }
+
+  .home-title-bar {
+    min-height: 88px;
+    padding: 20px;
   }
 }
