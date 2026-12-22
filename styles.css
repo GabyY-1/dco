@@ -60,9 +60,64 @@ body {
   object-fit: contain;
 }
 
-.navbar-space {
-  flex: 1;
-  min-width: 0;
+.navbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.nav-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 42px;
+  padding: 0 17px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 650;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, transform 140ms ease;
+}
+
+.nav-button:active {
+  transform: translateY(1px);
+}
+
+.nav-button-login {
+  color: #e9ecef;
+  background: #343a40;
+  border-color: #41484f;
+}
+
+.nav-button-login:hover {
+  background: #41484f;
+}
+
+.nav-button-register {
+  color: #212529;
+  background: #e9ecef;
+  border-color: #e9ecef;
+}
+
+.nav-button-register:hover {
+  background: #ced4da;
+  border-color: #ced4da;
+}
+
+.nav-discord-icon {
+  display: block;
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+
+.nav-discord-icon-light {
+  filter: brightness(0) invert(1);
 }
 
 #main-content {
@@ -113,6 +168,22 @@ body {
   .brand-logo {
     width: 42px;
     height: 42px;
+  }
+
+  .navbar-actions {
+    gap: 8px;
+  }
+
+  .nav-button {
+    min-height: 40px;
+    gap: 7px;
+    padding: 0 11px;
+    font-size: 0.82rem;
+  }
+
+  .nav-discord-icon {
+    width: 16px;
+    height: 16px;
   }
 
   #main-content {
