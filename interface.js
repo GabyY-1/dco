@@ -1,356 +1,213 @@
-import { calculateSoloResults, parseSoloExport } from "./engine/solo.js";
+import { calculateSoloResults } from "./engine/solo.js";
 
-const modeButtons = document.querySelectorAll(".mode-card");
-const fileInput = document.querySelector("#match-files");
-const dropzone = document.querySelector("#dropzone");
-const fileArea = document.querySelector("#file-area");
-const fileList = document.querySelector("#file-list");
-const clearButton = document.querySelector("#clear-files");
-const notice = document.querySelector("#import-notice");
+const STORAGE_KEY = "dsc-solo-manual-v1";
+const tournamentNameInput = document.querySelector("#tournament-name");
+const tournamentDateInput = document.querySelector("#tournament-date");
+const playerForm = document.querySelector("#player-form");
+const playerNameInput = document.querySelector("#player-name");
+const playersList = document.querySelector("#players-list");
+const playerCount = document.querySelector("#player-count");
+const addMatchButton = document.querySelector("#add-match");
+const matchesList = document.querySelector("#matches-list");
+const matchCount = document.querySelector("#match-count");
 const leaderboardPreview = document.querySelector("#leaderboard-preview");
+const statusMessage = document.querySelector("#status-message");
 const exportSvgButton = document.querySelector("#export-svg");
 const exportPngButton = document.querySelector("#export-png");
 const exportGraphButton = document.querySelector("#export-graph");
 const exportAllButton = document.querySelector("#export-all");
 const exportAllFormat = document.querySelector("#export-all-format");
-const tournamentNameInput = document.querySelector("#tournament-name");
-const tournamentDateInput = document.querySelector("#tournament-date");
 
-let selectedFiles = [];
+let players = [];
+let matches = [];
 let currentLeaderboardSvg = "";
 let currentGraphSvg = "";
-let currentCombinedSvg = "";
 let previewUrls = [];
-let lastResults = [];
-let lastMatchesByFile = [];
 
-const teamBuilder = document.querySelector("#team-builder");
-const teamForm = document.querySelector("#team-form");
-const teamNameInput = document.querySelector("#team-name");
-const teamPrimaryInput = document.querySelector("#team-primary");
-const teamPlayerInput = document.querySelector("#team-player");
-const addTeamPlayerButton = document.querySelector("#add-team-player");
-const teamDraftPlayers = document.querySelector("#team-draft-players");
-const teamsList = document.querySelector("#teams-list");
-const teamCount = document.querySelector("#team-count");
-const TEAMS_STORAGE_KEY = "dsc-tournament-teams";
-let draftPlayers = [];
-let teams = loadTeams();
-const MODE_STORAGE_KEY = "dsc-tournament-mode";
-let selectedMode = loadSelectedMode();
-
-function loadSelectedMode() {
+function loadState() {
   try {
-    const stored = localStorage.getItem(MODE_STORAGE_KEY);
-    return ["solo", "duo", "squad"].includes(stored) ? stored : "solo";
-  } catch {
-    return "solo";
-  }
-}
-
-function getTeamSize() {
-  return selectedMode === "duo" ? 2 : selectedMode === "squad" ? 4 : 0;
-}
-
-function updateModeInterface() {
-  const teamMode = selectedMode !== "solo";
-  teamBuilder.hidden = !teamMode;
-  const size = getTeamSize();
-  const title = selectedMode === "duo" ? "Équipes Duo" : "Équipes Squad";
-  document.querySelector("#teams-title").textContent = teamMode ? title : "Équipes du tournoi";
-  teamBuilder.querySelector(".team-builder-heading p").textContent = teamMode
-    ? `Chaque équipe peut contenir jusqu'à ${size} joueurs maximum.`
-    : "Crée tes équipes et ajoute les joueurs un par un.";
-  refreshTeamPlayerOptions();
-  renderDraftPlayers();
-  renderTeams();
-}
-
-function loadTeams() {
-  try {
-    const stored = JSON.parse(localStorage.getItem(TEAMS_STORAGE_KEY) || "[]");
-    return Array.isArray(stored) ? stored.filter((team) =>
-      team && typeof team.name === "string" && Array.isArray(team.players)
-    ) : [];
-  } catch {
-    return [];
-  }
-}
-
-function saveTeams() {
-  try {
-    localStorage.setItem(TEAMS_STORAGE_KEY, JSON.stringify(teams));
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    if (!saved || !Array.isArray(saved.players) || !Array.isArray(saved.matches)) return;
+    players = saved.players.filter((name) => typeof name === "string");
+    matches = saved.matches.filter((match) => match && typeof match.id === "string" && match.entries && typeof match.entries === "object");
+    tournamentNameInput.value = typeof saved.tournamentName === "string" ? saved.tournamentName : "";
+    tournamentDateInput.value = typeof saved.tournamentDate === "string" ? saved.tournamentDate : "";
   } catch (error) {
-    console.error("Impossible d'enregistrer les équipes :", error);
+    console.error("Impossible de charger le tournoi :", error);
   }
 }
 
-function refreshTeamPlayerOptions() {
-  const previousValue = teamPlayerInput.value;
-  const assigned = new Set([
-    ...draftPlayers,
-    ...teams.flatMap((team) => team.players),
-  ].map((name) => name.trim().toLocaleLowerCase("fr")));
-  const availablePlayers = new Map();
-
-  lastMatchesByFile.flat().forEach((entry) => {
-    if (Number(entry.placement) === -1) return;
-    const pseudo = String(entry.pseudo || "").trim();
-    const key = pseudo.toLocaleLowerCase("fr");
-    if (pseudo && !assigned.has(key) && !availablePlayers.has(key)) {
-      availablePlayers.set(key, pseudo);
-    }
-  });
-
-  teamPlayerInput.replaceChildren();
-  const placeholder = document.createElement("option");
-  placeholder.value = "";
-  placeholder.textContent = availablePlayers.size
-    ? "Sélectionner un joueur"
-    : "Aucun joueur disponible, importe des parties";
-  placeholder.disabled = true;
-  placeholder.selected = true;
-  teamPlayerInput.append(placeholder);
-
-  availablePlayers.forEach((pseudo, key) => {
-    const option = document.createElement("option");
-    option.value = pseudo;
-    option.textContent = pseudo;
-    teamPlayerInput.append(option);
-    if (pseudo === previousValue) option.selected = true;
-  });
-
-  teamPlayerInput.disabled = availablePlayers.size === 0;
-  addTeamPlayerButton.disabled = availablePlayers.size === 0;
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      players,
+      matches,
+      tournamentName: tournamentNameInput.value,
+      tournamentDate: tournamentDateInput.value,
+    }));
+    statusMessage.textContent = "Modifications enregistrées automatiquement.";
+  } catch (error) {
+    statusMessage.textContent = "Impossible d'enregistrer les modifications dans ce navigateur.";
+    console.error(error);
+  }
 }
 
-function renderDraftPlayers() {
-  teamDraftPlayers.replaceChildren();
-  if (!draftPlayers.length) {
-    const empty = document.createElement("span");
-    empty.className = "team-empty";
-    empty.textContent = "Aucun joueur ajouté.";
-    teamDraftPlayers.append(empty);
+function createMatch() {
+  const entries = {};
+  players.forEach((pseudo) => { entries[pseudo] = { kills: 0, placement: -1 }; });
+  matches.push({ id: crypto.randomUUID(), entries });
+  saveState();
+  renderMatches();
+  updateResults();
+}
+
+function addPlayer(pseudo) {
+  const normalized = pseudo.toLocaleLowerCase("fr");
+  if (players.some((name) => name.toLocaleLowerCase("fr") === normalized)) {
+    playerNameInput.setCustomValidity("Ce joueur est déjà dans la liste.");
+    playerNameInput.reportValidity();
     return;
   }
+  playerNameInput.setCustomValidity("");
+  players.push(pseudo);
+  matches.forEach((match) => { match.entries[pseudo] = { kills: 0, placement: -1 }; });
+  playerNameInput.value = "";
+  saveState();
+  renderPlayers();
+  renderMatches();
+  updateResults();
+  playerNameInput.focus();
+}
 
-  draftPlayers.forEach((player, index) => {
-    const chip = document.createElement("span");
-    chip.className = "team-player-chip";
+function renderPlayers() {
+  playersList.replaceChildren();
+  playerCount.textContent = `${players.length} JOUEUR${players.length > 1 ? "S" : ""}`;
+  if (!players.length) {
+    const empty = document.createElement("p");
+    empty.className = "empty-state";
+    empty.textContent = "Ajoute les joueurs qui participent au tournoi.";
+    playersList.append(empty);
+    return;
+  }
+  players.forEach((pseudo) => {
+    const item = document.createElement("div");
+    item.className = "player-item";
     const name = document.createElement("span");
-    name.textContent = player;
+    name.textContent = pseudo;
     const remove = document.createElement("button");
     remove.type = "button";
-    remove.className = "remove-player-button";
-    remove.setAttribute("aria-label", `Retirer ${player}`);
-    remove.textContent = "×";
+    remove.className = "remove-button";
+    remove.textContent = "Retirer";
+    remove.setAttribute("aria-label", `Retirer ${pseudo}`);
     remove.addEventListener("click", () => {
-      draftPlayers.splice(index, 1);
-      renderDraftPlayers();
-      refreshTeamPlayerOptions();
+      players = players.filter((player) => player !== pseudo);
+      matches.forEach((match) => { delete match.entries[pseudo]; });
+      saveState();
+      renderPlayers();
+      renderMatches();
+      updateResults();
     });
-    chip.append(name, remove);
-    teamDraftPlayers.append(chip);
+    item.append(name, remove);
+    playersList.append(item);
   });
 }
 
-function renderTeams() {
-  teamsList.replaceChildren();
-  const visibleTeams = teams.filter((team) => !team.mode || team.mode === selectedMode);
-  teamCount.textContent = `${visibleTeams.length} équipe${visibleTeams.length > 1 ? "s" : ""} · ${getTeamSize()} joueurs max.`;
-
-  if (!visibleTeams.length) {
+function renderMatches() {
+  matchesList.replaceChildren();
+  matchCount.textContent = `${matches.length} MANCHE${matches.length > 1 ? "S" : ""}`;
+  if (!matches.length) {
     const empty = document.createElement("p");
-    empty.className = "teams-empty";
-    empty.textContent = "Aucune équipe créée pour le moment.";
-    teamsList.append(empty);
+    empty.className = "empty-state";
+    empty.textContent = "Ajoute une manche pour commencer la saisie des résultats.";
+    matchesList.append(empty);
     return;
   }
-
-  visibleTeams.forEach((team) => {
+  matches.forEach((match, index) => {
     const card = document.createElement("article");
-    card.className = "team-card";
-    card.style.setProperty("--team-primary", team.primary);
-
+    card.className = "match-card";
     const heading = document.createElement("div");
-    heading.className = "team-card-heading";
-    const identity = document.createElement("div");
-    identity.className = "team-identity";
-    const swatches = document.createElement("span");
-    swatches.className = "team-swatches";
-    const primary = document.createElement("i");
-    primary.style.backgroundColor = team.primary;
-    swatches.append(primary);
-    const title = document.createElement("strong");
-    title.textContent = team.name;
-    identity.append(swatches, title);
-    const removeTeam = document.createElement("button");
-    removeTeam.type = "button";
-    removeTeam.className = "remove-team-button";
-    removeTeam.textContent = "Supprimer";
-    removeTeam.addEventListener("click", () => {
-      teams = teams.filter((item) => item.id !== team.id);
-      saveTeams();
-      refreshTeamPlayerOptions();
-      renderTeams();
+    heading.className = "match-heading";
+    const title = document.createElement("h3");
+    title.textContent = `Manche ${index + 1}`;
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "remove-button";
+    remove.textContent = "Supprimer la manche";
+    remove.addEventListener("click", () => {
+      matches = matches.filter((item) => item.id !== match.id);
+      saveState();
+      renderMatches();
+      updateResults();
     });
-    heading.append(identity, removeTeam);
+    heading.append(title, remove);
+    card.append(heading);
 
-    const players = document.createElement("div");
-    players.className = "saved-team-players";
-    if (team.players.length) {
-      team.players.forEach((player) => {
-        const item = document.createElement("span");
-        item.className = "saved-team-player";
-        item.textContent = player;
-        players.append(item);
-      });
+    if (!players.length) {
+      const empty = document.createElement("p");
+      empty.className = "empty-state";
+      empty.textContent = "Ajoute des joueurs avant de saisir les résultats.";
+      card.append(empty);
     } else {
-      const empty = document.createElement("span");
-      empty.className = "team-empty";
-      empty.textContent = "Aucun joueur";
-      players.append(empty);
+      const wrap = document.createElement("div");
+      wrap.className = "manual-table-wrap";
+      const table = document.createElement("table");
+      table.className = "manual-table";
+      table.innerHTML = "<thead><tr><th>Joueur</th><th>Kills</th><th>Placement</th></tr></thead>";
+      const body = document.createElement("tbody");
+      players.forEach((pseudo) => {
+        const entry = match.entries[pseudo] || { kills: 0, placement: -1 };
+        const row = document.createElement("tr");
+        const name = document.createElement("td");
+        name.className = "manual-player-name";
+        name.textContent = pseudo;
+        const killsCell = document.createElement("td");
+        const kills = document.createElement("input");
+        kills.type = "number";
+        kills.min = "0";
+        kills.step = "1";
+        kills.inputMode = "numeric";
+        kills.value = String(entry.kills ?? 0);
+        kills.setAttribute("aria-label", `Kills de ${pseudo}, manche ${index + 1}`);
+        kills.addEventListener("change", () => {
+          const value = Number(kills.value);
+          if (!Number.isInteger(value) || value < 0) {
+            kills.value = String(entry.kills ?? 0);
+            return;
+          }
+          match.entries[pseudo] = { ...entry, kills: value };
+          saveState();
+          updateResults();
+        });
+        killsCell.append(kills);
+        const placementCell = document.createElement("td");
+        const placement = document.createElement("input");
+        placement.type = "number";
+        placement.min = "1";
+        placement.max = "39";
+        placement.step = "1";
+        placement.inputMode = "numeric";
+        placement.placeholder = "Non classé";
+        placement.value = Number(entry.placement) > 0 ? String(entry.placement) : "";
+        placement.setAttribute("aria-label", `Placement de ${pseudo}, manche ${index + 1}`);
+        placement.addEventListener("change", () => {
+          const value = placement.value === "" ? -1 : Number(placement.value);
+          if (!Number.isInteger(value) || value < -1 || value > 39 || value === 0) {
+            placement.value = Number(entry.placement) > 0 ? String(entry.placement) : "";
+            return;
+          }
+          match.entries[pseudo] = { ...entry, placement: value };
+          saveState();
+          updateResults();
+        });
+        placementCell.append(placement);
+        row.append(name, killsCell, placementCell);
+        body.append(row);
+      });
+      table.append(body);
+      wrap.append(table);
+      card.append(wrap);
     }
-    const count = document.createElement("small");
-    count.textContent = `${team.players.length} joueur${team.players.length > 1 ? "s" : ""}`;
-    card.append(heading, players, count);
-    teamsList.append(card);
-  });
-}
-
-function addDraftPlayer() {
-  const player = teamPlayerInput.value.trim();
-  if (!player) return;
-  if (draftPlayers.length >= getTeamSize()) {
-    teamPlayerInput.setCustomValidity(`Une équipe ${selectedMode === "duo" ? "Duo" : "Squad"} contient ${getTeamSize()} joueurs maximum.`);
-    teamPlayerInput.reportValidity();
-    return;
-  }
-  const normalizedPlayer = player.toLocaleLowerCase("fr");
-  const existsInDraft = draftPlayers.some((name) => name.toLocaleLowerCase("fr") === normalizedPlayer);
-  const existsInAnotherTeam = teams.some((team) =>
-    team.players.some((name) => name.toLocaleLowerCase("fr") === normalizedPlayer)
-  );
-  if (existsInDraft || existsInAnotherTeam) {
-    teamPlayerInput.setCustomValidity(
-      existsInAnotherTeam
-        ? "Ce joueur appartient déjà à une équipe de ce mode."
-        : "Ce joueur est déjà dans cette équipe."
-    );
-    teamPlayerInput.reportValidity();
-    return;
-  }
-  teamPlayerInput.setCustomValidity("");
-  draftPlayers.push(player);
-  teamPlayerInput.value = "";
-  renderDraftPlayers();
-  refreshTeamPlayerOptions();
-  teamPlayerInput.focus();
-}
-
-addTeamPlayerButton.addEventListener("click", addDraftPlayer);
-teamForm.addEventListener("submit", (event) => {
-  event.preventDefault();
-  const name = teamNameInput.value.trim();
-  if (!name) return;
-  if (draftPlayers.length > getTeamSize()) {
-    teamPlayerInput.setCustomValidity(`Une équipe peut contenir ${getTeamSize()} joueurs maximum.`);
-    teamPlayerInput.reportValidity();
-    return;
-  }
-  teamPlayerInput.setCustomValidity("");
-  if (teams.some((team) =>
-    team.mode === selectedMode &&
-    team.name.trim().toLocaleLowerCase("fr") === name.toLocaleLowerCase("fr")
-  )) {
-    teamNameInput.setCustomValidity("Une équipe porte déjà ce nom.");
-    teamNameInput.reportValidity();
-    return;
-  }
-  teamNameInput.setCustomValidity("");
-  teams.push({
-    id: crypto.randomUUID(),
-    name,
-    primary: teamPrimaryInput.value,
-    mode: selectedMode,
-    players: [...draftPlayers],
-  });
-  saveTeams();
-  teamForm.reset();
-  teamPrimaryInput.value = "#718db5";
-  draftPlayers = [];
-  renderDraftPlayers();
-  refreshTeamPlayerOptions();
-  renderTeams();
-});
-
-renderDraftPlayers();
-renderTeams();
-refreshTeamPlayerOptions();
-
-window.addEventListener("storage", (event) => {
-  if (event.key !== TEAMS_STORAGE_KEY) return;
-  teams = loadTeams();
-  refreshTeamPlayerOptions();
-  renderTeams();
-  if (currentLeaderboardSvg) renderLeaderboard(lastResults, lastMatchesByFile);
-});
-
-modeButtons.forEach((button) => {
-  button.disabled = false;
-  button.querySelector(".mode-state").textContent = button.dataset.mode === "solo" ? "Individuel" : "Équipes";
-  button.addEventListener("click", () => {
-    selectedMode = button.dataset.mode;
-    try {
-      localStorage.setItem(MODE_STORAGE_KEY, selectedMode);
-    } catch (error) {
-      console.error("Impossible d'enregistrer le mode :", error);
-    }
-    modeButtons.forEach((item) => {
-      const active = item === button;
-      item.classList.toggle("selected", active);
-      item.setAttribute("aria-pressed", String(active));
-    });
-    draftPlayers = [];
-    teamPlayerInput.value = "";
-    teamPlayerInput.setCustomValidity("");
-    teamForm.reset();
-    teamPrimaryInput.value = "#718db5";
-    updateModeInterface();
-    processFiles();
-  });
-});
-
-modeButtons.forEach((button) => {
-  const active = button.dataset.mode === selectedMode;
-  button.classList.toggle("selected", active);
-  button.setAttribute("aria-pressed", String(active));
-});
-
-updateModeInterface();
-
-function formatSize(bytes) {
-  if (bytes < 1024) return `${bytes} o`;
-  return `${(bytes / 1024).toFixed(1)} Ko`;
-}
-
-function renderFiles() {
-  fileList.replaceChildren();
-  fileArea.hidden = selectedFiles.length === 0;
-
-  selectedFiles.forEach((file) => {
-    const item = document.createElement("li");
-    const symbol = document.createElement("span");
-    const name = document.createElement("strong");
-    const size = document.createElement("span");
-
-    symbol.className = "file-symbol";
-    symbol.textContent = "TXT";
-    name.textContent = file.name;
-    size.textContent = formatSize(file.size);
-
-    item.append(symbol, name, size);
-    fileList.append(item);
+    matchesList.append(card);
   });
 }
 
@@ -429,151 +286,6 @@ function generateLeaderboardSvg(results) {
   ${headerSvg}
   <path d="M0 98H${width}" stroke="#42464c" stroke-width="1"/>
   ${rowsSvg}
-</svg>`;
-}
-
-
-function generateTeamLeaderboardSvg(results) {
-  const width = 1100;
-  const tournament = getTournamentInfo();
-  const resultByPseudo = new Map(
-    results.map((player) => [player.pseudo.trim().toLocaleLowerCase("fr"), player])
-  );
-  const assignedPlayers = new Set();
-  const visibleTeams = teams
-    .filter((team) => team.mode === selectedMode)
-    .map((team) => {
-      const members = team.players
-        .map((pseudo) => {
-          const key = pseudo.trim().toLocaleLowerCase("fr");
-          const player = resultByPseudo.get(key);
-          if (!player || player.points_total <= 0 || assignedPlayers.has(key)) return null;
-          assignedPlayers.add(key);
-          return player;
-        })
-        .filter(Boolean)
-        .sort((a, b) =>
-          b.points_total - a.points_total ||
-          b.points_placement - a.points_placement ||
-          b.kills_total - a.kills_total ||
-          a.pseudo.localeCompare(b.pseudo, "fr")
-        );
-
-      return {
-        ...team,
-        members,
-        total: members.reduce((sum, player) => sum + player.points_total, 0),
-        kills: members.reduce((sum, player) => sum + player.kills_total, 0),
-      };
-    })
-    .filter((team) => team.members.length > 0)
-    .sort((a, b) =>
-      b.total - a.total ||
-      b.kills - a.kills ||
-      a.name.localeCompare(b.name, "fr")
-    );
-
-  const unassignedPlayers = results
-    .filter((player) =>
-      player.points_total > 0 &&
-      !assignedPlayers.has(player.pseudo.trim().toLocaleLowerCase("fr"))
-    )
-    .sort((a, b) =>
-      b.points_total - a.points_total ||
-      b.points_placement - a.points_placement ||
-      b.kills_total - a.kills_total ||
-      a.pseudo.localeCompare(b.pseudo, "fr")
-    );
-
-  const headers = [
-    { label: "Rang", x: 22, anchor: "start" },
-    { label: "Joueur", x: 86, anchor: "start" },
-    { label: "Parties", x: 530, anchor: "middle" },
-    { label: "Kills total", x: 650, anchor: "middle" },
-    { label: "Points kills", x: 770, anchor: "middle" },
-    { label: "Place pts", x: 890, anchor: "middle" },
-    { label: "Total pts", x: 1015, anchor: "middle" },
-  ];
-
-  const headerSvg = headers.map(({ label, x, anchor }) =>
-    `<text x="${x}" y="80" text-anchor="${anchor}" class="header">${label}</text>`
-  ).join("");
-
-  const rowSvg = [];
-  const labelSvg = [];
-  const teamLines = [];
-  let rank = 0;
-  let cursorY = 126;
-  let contentBottom = 105;
-
-  function appendPlayerRow(player, y) {
-    rank += 1;
-    contentBottom = Math.max(contentBottom, y + 15);
-    const rankColor = rank === 1 ? "#e0e3e7" : rank === 2 ? "#bfc5cc" : rank === 3 ? "#9299a1" : "#858c95";
-    const nameColor = rank <= 3 ? "#e1e4e8" : "#c6cbd1";
-    const totalColor = rank <= 3 ? "#e1e4e8" : "#c6cbd1";
-
-    rowSvg.push(`
-      <text x="22" y="${y}" class="rank" fill="${rankColor}">${rank}</text>
-      <text x="86" y="${y}" class="player" fill="${nameColor}">${escapeXml(player.pseudo)}</text>
-      <text x="530" y="${y}" text-anchor="middle" class="value">${player.parties_jouees}</text>
-      <text x="650" y="${y}" text-anchor="middle" class="value">${player.kills_total}</text>
-      <text x="770" y="${y}" text-anchor="middle" class="value">${player.points_kills}</text>
-      <text x="890" y="${y}" text-anchor="middle" class="value">${player.points_placement}</text>
-      <text x="1015" y="${y}" text-anchor="middle" class="total" fill="${totalColor}">${player.points_total}</text>
-      <path d="M0 ${y + 15}H${width}" class="separator"/>
-    `);
-  }
-
-  visibleTeams.forEach((team) => {
-    const labelY = cursorY;
-    const firstRowY = labelY + 27;
-    const safeColor = /^#[0-9a-f]{6}$/i.test(team.primary) ? team.primary : "#718db5";
-
-    labelSvg.push(
-      `<text x="22" y="${labelY}" class="team-label" fill="${safeColor}">${escapeXml(team.name)}</text>`
-    );
-
-    team.members.forEach((player, index) => {
-      appendPlayerRow(player, firstRowY + index * 42);
-    });
-
-    const lastRowY = firstRowY + (team.members.length - 1) * 42;
-    teamLines.push(
-      `<path d="M9 ${labelY + 5}V${lastRowY + 15}" stroke="${safeColor}"/>`
-    );
-    cursorY = lastRowY + 42;
-  });
-
-  unassignedPlayers.forEach((player) => {
-    const y = cursorY + (visibleTeams.length ? 27 : 0);
-    appendPlayerRow(player, y);
-    cursorY = y + 42;
-  });
-
-  const height = Math.max(165, contentBottom + 15);
-
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
-  <style>
-    text{font-family:Arial,Helvetica,sans-serif}
-    .tournament-name{font-size:21px;font-weight:700;fill:#e1e4e8}
-    .tournament-date{font-size:12px;fill:#9299a1}
-    .header{font-size:12px;font-weight:600;letter-spacing:.25px;fill:#9299a1}
-    .rank{font-size:15px;font-weight:700}
-    .player{font-size:16px;font-weight:600}
-    .value{font-size:15px;fill:#c6cbd1}
-    .total{font-size:16px;font-weight:700}
-    .separator{stroke:#30343a;stroke-width:1}
-    .team-label{font-size:11px;font-weight:700}
-  </style>
-  <rect width="${width}" height="${height}" fill="#17191c"/>
-  <text x="22" y="30" class="tournament-name">${tournament.name}</text>
-  <text x="22" y="51" class="tournament-date">${tournament.date}</text>
-  ${headerSvg}
-  <path d="M0 98H${width}" stroke="#42464c" stroke-width="1"/>
-  ${rowSvg.join("")}
-  <g fill="none" stroke-width="3" stroke-linecap="butt">${teamLines.join("")}</g>
-  ${labelSvg.join("")}
 </svg>`;
 }
 
@@ -746,38 +458,14 @@ function generateKillsGraphSvg(matchesByFile) {
   '</svg>';
 }
 
-function extractSvg(svg) {
-  const match = svg.match(/^<svg[^>]*>([\s\S]*)<\/svg>$/);
-  const width = Number(svg.match(/\bwidth="(\d+)"/)?.[1]);
-  const height = Number(svg.match(/\bheight="(\d+)"/)?.[1]);
-  if (!match || !width || !height) throw new Error("Impossible de préparer l'export complet.");
-  return { content: match[1], width, height };
-}
-
-function generateCombinedSvg(leaderboardSvg, graphSvg) {
-  const leaderboard = extractSvg(leaderboardSvg);
-  const graph = extractSvg(graphSvg);
-  const width = Math.max(leaderboard.width, graph.width);
-  const leaderboardHeight = Math.round(leaderboard.height * (width / leaderboard.width));
-  const height = leaderboardHeight + graph.height;
-
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
-  <rect width="${width}" height="${height}" fill="#17191c"/>
-  <svg x="0" y="0" width="${width}" height="${leaderboardHeight}" viewBox="0 0 ${leaderboard.width} ${leaderboard.height}">${leaderboard.content}</svg>
-  <svg x="0" y="${leaderboardHeight}" width="${graph.width}" height="${graph.height}" viewBox="0 0 ${graph.width} ${graph.height}">${graph.content}</svg>
-</svg>`;
-}
-
 function revokePreviewUrls() {
   previewUrls.forEach((url) => URL.revokeObjectURL(url));
   previewUrls = [];
 }
 
 function appendPreview(svg, alt) {
-  const blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
+  const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }));
   previewUrls.push(url);
-
   const image = document.createElement("img");
   image.className = "leaderboard-svg";
   image.alt = alt;
@@ -785,134 +473,47 @@ function appendPreview(svg, alt) {
   return image;
 }
 
-function renderLeaderboard(results, matchesByFile = lastMatchesByFile) {
-  lastResults = results;
-  lastMatchesByFile = matchesByFile;
-
+function renderLeaderboard(results, matchesByFile) {
   const rankedResults = results.filter((player) => player.points_total > 0);
-  currentLeaderboardSvg = rankedResults.length
-    ? selectedMode === "solo"
-      ? generateLeaderboardSvg(rankedResults)
-      : generateTeamLeaderboardSvg(rankedResults)
-    : "";
+  currentLeaderboardSvg = rankedResults.length ? generateLeaderboardSvg(rankedResults) : "";
   currentGraphSvg = matchesByFile.length ? generateKillsGraphSvg(matchesByFile) : "";
-  currentCombinedSvg = currentLeaderboardSvg && currentGraphSvg
-    ? generateCombinedSvg(currentLeaderboardSvg, currentGraphSvg)
-    : "";
-
-  const hasLeaderboard = Boolean(currentLeaderboardSvg);
-  exportSvgButton.disabled = !hasLeaderboard;
-  exportPngButton.disabled = !hasLeaderboard;
+  exportSvgButton.disabled = !currentLeaderboardSvg;
+  exportPngButton.disabled = !currentLeaderboardSvg;
   exportGraphButton.disabled = !currentGraphSvg;
   exportAllButton.disabled = !currentLeaderboardSvg || !currentGraphSvg;
-
   revokePreviewUrls();
   leaderboardPreview.replaceChildren();
-
-  if (!hasLeaderboard) {
-    const message = document.createElement("p");
-    message.textContent = "Aucun joueur avec des points à afficher.";
-    leaderboardPreview.append(message);
+  if (!currentLeaderboardSvg) {
+    const empty = document.createElement("p");
+    empty.textContent = "Les résultats apparaîtront ici dès que des points seront enregistrés.";
+    leaderboardPreview.append(empty);
     return;
   }
-
   leaderboardPreview.append(
-    appendPreview(currentLeaderboardSvg, "Classement du tournoi au format SVG"),
+    appendPreview(currentLeaderboardSvg, "Tableau des résultats du tournoi"),
     appendPreview(currentGraphSvg, "Graphique des kills par manche")
   );
 }
 
-function renderResults(results, matchesByFile = lastMatchesByFile) {
+function updateResults() {
+  const matchesByFile = matches.map((match) => players.map((pseudo) => {
+    const entry = match.entries[pseudo] || { kills: 0, placement: -1 };
+    return { pseudo, playfabID: pseudo, kills: Number(entry.kills) || 0, placement: Number(entry.placement) || -1 };
+  }));
+  const allEntries = matchesByFile.flat();
+  let results = [];
+  if (allEntries.length) {
+    try {
+      results = calculateSoloResults(allEntries);
+    } catch (error) {
+      statusMessage.textContent = `Erreur de calcul : ${error.message}`;
+    }
+  }
   renderLeaderboard(results, matchesByFile);
 }
 
-[tournamentNameInput, tournamentDateInput].forEach((input) => {
-  input.addEventListener("input", () => {
-    if (currentLeaderboardSvg) renderLeaderboard(lastResults, lastMatchesByFile);
-  });
-});
-
-async function processFiles() {
-  if (selectedFiles.length === 0) {
-    lastMatchesByFile = [];
-    refreshTeamPlayerOptions();
-    renderResults([], []);
-    notice.textContent = "Ajoute au moins un fichier .txt.";
-    return;
-  }
-
-  try {
-    const allMatches = [];
-    const matchesByFile = [];
-
-    for (const file of selectedFiles) {
-      const content = await file.text();
-      const parsedMatches = parseSoloExport(content);
-      allMatches.push(...parsedMatches);
-      matchesByFile.push(parsedMatches);
-    }
-
-    const results = calculateSoloResults(allMatches);
-    renderResults(results, matchesByFile);
-    refreshTeamPlayerOptions();
-    notice.textContent = `${selectedFiles.length} fichier(s) analysé(s) · ${allMatches.length} entrées de joueurs traitées.`;
-  } catch (error) {
-    lastMatchesByFile = [];
-    refreshTeamPlayerOptions();
-    renderResults([], []);
-    notice.textContent = `Erreur d'import : ${error.message}`;
-  }
-}
-
-function addFiles(files) {
-  const validFiles = [...files].filter((file) => file.name.toLowerCase().endsWith(".txt"));
-  const rejected = files.length - validFiles.length;
-
-  selectedFiles = [...selectedFiles, ...validFiles].filter(
-    (file, index, array) => array.findIndex((item) =>
-      item.name === file.name && item.size === file.size && item.lastModified === file.lastModified
-    ) === index
-  );
-
-  renderFiles();
-
-  if (rejected) {
-    notice.textContent = `${rejected} fichier(s) ignoré(s) : seuls les fichiers .txt sont acceptés.`;
-  }
-  processFiles();
-}
-
-fileInput.addEventListener("change", (event) => {
-  addFiles(event.target.files);
-  fileInput.value = "";
-});
-
-["dragenter", "dragover"].forEach((eventName) => {
-  dropzone.addEventListener(eventName, (event) => {
-    event.preventDefault();
-    dropzone.classList.add("dragover");
-  });
-});
-
-["dragleave", "drop"].forEach((eventName) => {
-  dropzone.addEventListener(eventName, (event) => {
-    event.preventDefault();
-    dropzone.classList.remove("dragover");
-  });
-});
-
-dropzone.addEventListener("drop", (event) => addFiles(event.dataTransfer.files));
-
-clearButton.addEventListener("click", () => {
-  selectedFiles = [];
-  lastMatchesByFile = [];
-  renderFiles();
-  renderResults([], []);
-  notice.textContent = "Aucun fichier sélectionné.";
-});
-
-function getExportFilename(extension, prefix = "resultats") {
-  const name = tournamentNameInput.value.trim() || "Tournoi sans nom";
+function getExportFilename(extension, prefix) {
+  const name = tournamentNameInput.value.trim() || "tournoi-sans-nom";
   const date = tournamentDateInput.value || "date-non-renseignee";
   const safeName = name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9_-]+/g, "-").replace(/^-+|-+$/g, "").toLowerCase() || "tournoi";
   return `${prefix}-${safeName}-${date}.${extension}`;
@@ -928,84 +529,79 @@ function downloadBlob(blob, filename) {
 }
 
 async function exportSvgAsPng(svg, filename) {
-  const svgBlob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
-  const svgUrl = URL.createObjectURL(svgBlob);
+  const svgUrl = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }));
   const image = new Image();
-
   try {
     await new Promise((resolve, reject) => {
       image.onload = resolve;
       image.onerror = reject;
       image.src = svgUrl;
     });
-
-    const scale = 2;
     const canvas = document.createElement("canvas");
+    const scale = 2;
     canvas.width = image.naturalWidth * scale;
     canvas.height = image.naturalHeight * scale;
     const context = canvas.getContext("2d");
     context.scale(scale, scale);
     context.drawImage(image, 0, 0);
-
-    const pngBlob = await new Promise((resolve, reject) => {
-      canvas.toBlob(
-        (blob) => blob ? resolve(blob) : reject(new Error("La conversion PNG a échoué.")),
-        "image/png"
-      );
+    const blob = await new Promise((resolve, reject) => {
+      canvas.toBlob((result) => result ? resolve(result) : reject(new Error("La conversion PNG a échoué.")), "image/png");
     });
-
-    downloadBlob(pngBlob, filename);
+    downloadBlob(blob, filename);
   } finally {
     URL.revokeObjectURL(svgUrl);
   }
 }
 
 exportSvgButton.addEventListener("click", () => {
-  if (!currentLeaderboardSvg) return;
-  const blob = new Blob([currentLeaderboardSvg], { type: "image/svg+xml;charset=utf-8" });
-  downloadBlob(blob, getExportFilename("svg", "classement"));
+  if (currentLeaderboardSvg) downloadBlob(new Blob([currentLeaderboardSvg], { type: "image/svg+xml;charset=utf-8" }), getExportFilename("svg", "classement"));
 });
-
 exportPngButton.addEventListener("click", async () => {
   if (!currentLeaderboardSvg) return;
-  try {
-    await exportSvgAsPng(currentLeaderboardSvg, getExportFilename("png", "classement"));
-  } catch (error) {
-    notice.textContent = "Erreur d’export PNG : " + error.message;
-  }
+  try { await exportSvgAsPng(currentLeaderboardSvg, getExportFilename("png", "classement")); }
+  catch (error) { statusMessage.textContent = "Erreur d’export PNG : " + error.message; }
 });
-
 exportGraphButton.addEventListener("click", async () => {
   if (!currentGraphSvg) return;
-
-  const format = exportAllFormat.value;
   try {
-    if (format === "svg") {
-      const blob = new Blob([currentGraphSvg], { type: "image/svg+xml;charset=utf-8" });
-      downloadBlob(blob, getExportFilename("svg", "graphique"));
-    } else {
-      await exportSvgAsPng(currentGraphSvg, getExportFilename("png", "graphique"));
-    }
-  } catch (error) {
-    notice.textContent = "Erreur d’export du graphique : " + error.message;
-  }
+    if (exportAllFormat.value === "svg") downloadBlob(new Blob([currentGraphSvg], { type: "image/svg+xml;charset=utf-8" }), getExportFilename("svg", "graphique"));
+    else await exportSvgAsPng(currentGraphSvg, getExportFilename("png", "graphique"));
+  } catch (error) { statusMessage.textContent = "Erreur d’export du graphique : " + error.message; }
 });
-
 exportAllButton.addEventListener("click", async () => {
   if (!currentLeaderboardSvg || !currentGraphSvg) return;
-
-  const format = exportAllFormat.value;
   try {
+    const format = exportAllFormat.value;
     if (format === "svg") {
-      const leaderboardBlob = new Blob([currentLeaderboardSvg], { type: "image/svg+xml;charset=utf-8" });
-      const graphBlob = new Blob([currentGraphSvg], { type: "image/svg+xml;charset=utf-8" });
-      downloadBlob(leaderboardBlob, getExportFilename("svg", "classement"));
-      downloadBlob(graphBlob, getExportFilename("svg", "graphique"));
+      downloadBlob(new Blob([currentLeaderboardSvg], { type: "image/svg+xml;charset=utf-8" }), getExportFilename("svg", "classement"));
+      downloadBlob(new Blob([currentGraphSvg], { type: "image/svg+xml;charset=utf-8" }), getExportFilename("svg", "graphique"));
     } else {
       await exportSvgAsPng(currentLeaderboardSvg, getExportFilename("png", "classement"));
       await exportSvgAsPng(currentGraphSvg, getExportFilename("png", "graphique"));
     }
-  } catch (error) {
-    notice.textContent = "Erreur d’export complet : " + error.message;
-  }
+  } catch (error) { statusMessage.textContent = "Erreur d’export complet : " + error.message; }
 });
+
+playerForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const pseudo = playerNameInput.value.trim();
+  if (pseudo) addPlayer(pseudo);
+});
+addMatchButton.addEventListener("click", () => {
+  if (!players.length) {
+    statusMessage.textContent = "Ajoute au moins un joueur avant de créer une manche.";
+    return;
+  }
+  createMatch();
+});
+[tournamentNameInput, tournamentDateInput].forEach((input) => {
+  input.addEventListener("input", () => {
+    saveState();
+    updateResults();
+  });
+});
+
+loadState();
+renderPlayers();
+renderMatches();
+updateResults();
