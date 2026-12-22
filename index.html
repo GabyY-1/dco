@@ -47,6 +47,7 @@
 
   <!-- Feuille de style -->
   <link rel="stylesheet" href="styles.css">
+  <script src="auth.js" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -55,15 +56,15 @@
         <img class="brand-logo" src="assets/logo.svg" alt="Logo DCO">
       </a>
 
-      <div class="navbar-actions">
-        <button class="nav-button nav-button-login" type="button">
+      <div class="navbar-actions" id="navbar-actions">
+        <a class="nav-button nav-button-login" href="/api/auth/discord?mode=login">
           <img src="assets/discord-sombre.svg" alt="" class="nav-discord-icon nav-discord-icon-light">
           <span>Connexion</span>
-        </button>
-        <button class="nav-button nav-button-register" type="button">
+        </a>
+        <a class="nav-button nav-button-register" href="/api/auth/discord?mode=register">
           <img src="assets/discord-sombre.svg" alt="" class="nav-discord-icon">
           <span>Inscription</span>
-        </button>
+        </a>
       </div>
     </nav>
   </header>
