@@ -150,3 +150,30 @@ footer{height:62px;border-top:1px solid var(--line);display:flex;align-items:cen
 
 .team-builder[hidden]{display:none}
 .mode-grid{margin-bottom:18px}
+
+
+/* Saisie manuelle Solo */
+.player-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}
+.primary-button{min-height:42px;padding:0 15px;border:1px solid var(--accent);border-radius:8px;background:var(--accent);color:#111820;font:700 11px 'DM Sans',sans-serif;cursor:pointer;white-space:nowrap}
+.primary-button:hover{filter:brightness(1.08)}
+.players-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.player-item{display:flex;align-items:center;gap:12px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);font-size:12px}
+.remove-button{border:0;background:none;color:#9299a5;font:500 10px 'DM Sans',sans-serif;cursor:pointer}
+.remove-button:hover{color:#e1e4e8}
+.matches-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:15px}
+.matches-toolbar p,.empty-state{color:var(--muted);font-size:11px;line-height:1.6}
+.matches-list{display:grid;gap:12px}
+.match-card{padding:15px;border:1px solid var(--line);border-radius:9px;background:#15181d}
+.match-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.match-heading h3{font:600 14px 'Space Grotesk',sans-serif}
+.manual-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:7px}
+.manual-table{width:100%;min-width:420px;border-collapse:collapse;text-align:left}
+.manual-table th{padding:10px 12px;background:#20242a;color:#aeb5c0;font-size:10px;font-weight:600}
+.manual-table td{padding:8px 12px;border-top:1px solid var(--line);font-size:11px}
+.manual-table .manual-player-name{font-weight:600;color:#d9dde2}
+.manual-table input{width:100%;min-width:80px;min-height:34px;padding:0 9px;border:1px solid var(--line);border-radius:6px;background:var(--surface-2);color:var(--text);outline:none}
+.manual-table input:focus{border-color:var(--accent)}
+.manual-table input::placeholder{color:#737b88;font-size:10px}
+.matches-list>.empty-state,.players-list>.empty-state{padding:12px 0}
+.notice{margin-top:14px;color:#9299a5;font-size:10px;line-height:1.5}
+@media(max-width:650px){.player-form{grid-template-columns:1fr}.matches-toolbar{align-items:stretch;flex-direction:column}.matches-toolbar .primary-button{width:100%}.match-heading{align-items:flex-start}.panel{padding:17px}}
