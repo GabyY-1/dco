@@ -245,7 +245,10 @@ teamForm.addEventListener("submit", (event) => {
     return;
   }
   teamPlayerInput.setCustomValidity("");
-  if (teams.some((team) => team.name.toLocaleLowerCase("fr") === name.toLocaleLowerCase("fr"))) {
+  if (teams.some((team) =>
+    team.mode === selectedMode &&
+    team.name.trim().toLocaleLowerCase("fr") === name.toLocaleLowerCase("fr")
+  )) {
     teamNameInput.setCustomValidity("Une équipe porte déjà ce nom.");
     teamNameInput.reportValidity();
     return;
