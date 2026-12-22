@@ -1,6 +1,7 @@
 import { calculateSoloResults } from "./engine/solo.js";
 
 const STORAGE_KEY = "dsc-solo-manual-v1";
+const selectedMode = "solo";
 const tournamentNameInput = document.querySelector("#tournament-name");
 const tournamentDateInput = document.querySelector("#tournament-date");
 const playerForm = document.querySelector("#player-form");
@@ -174,7 +175,8 @@ function renderMatches() {
             kills.value = String(entry.kills ?? 0);
             return;
           }
-          match.entries[pseudo] = { ...entry, kills: value };
+          const current = match.entries[pseudo] || { kills: 0, placement: -1 };
+          match.entries[pseudo] = { ...current, kills: value };
           saveState();
           updateResults();
         });
@@ -195,7 +197,8 @@ function renderMatches() {
             placement.value = Number(entry.placement) > 0 ? String(entry.placement) : "";
             return;
           }
-          match.entries[pseudo] = { ...entry, placement: value };
+          const current = match.entries[pseudo] || { kills: 0, placement: -1 };
+          match.entries[pseudo] = { ...current, placement: value };
           saveState();
           updateResults();
         });
@@ -496,10 +499,12 @@ function renderLeaderboard(results, matchesByFile) {
 }
 
 function updateResults() {
-  const matchesByFile = matches.map((match) => players.map((pseudo) => {
-    const entry = match.entries[pseudo] || { kills: 0, placement: -1 };
-    return { pseudo, playfabID: pseudo, kills: Number(entry.kills) || 0, placement: Number(entry.placement) || -1 };
-  }));
+  const matchesByFile = matches.map((match) => players
+    .filter((pseudo) => match.entries[pseudo])
+    .map((pseudo) => {
+      const entry = match.entries[pseudo];
+      return { pseudo, playfabID: pseudo, kills: Number(entry.kills) || 0, placement: Number(entry.placement) || -1 };
+    }));
   const allEntries = matchesByFile.flat();
   let results = [];
   if (allEntries.length) {
