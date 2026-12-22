@@ -10,6 +10,7 @@ const notice = document.querySelector("#import-notice");
 const leaderboardPreview = document.querySelector("#leaderboard-preview");
 const exportSvgButton = document.querySelector("#export-svg");
 const exportPngButton = document.querySelector("#export-png");
+const exportGraphButton = document.querySelector("#export-graph");
 const exportAllButton = document.querySelector("#export-all");
 const exportAllFormat = document.querySelector("#export-all-format");
 const tournamentNameInput = document.querySelector("#tournament-name");
@@ -676,7 +677,8 @@ function renderLeaderboard(results, matchesByFile = lastMatchesByFile) {
   const hasLeaderboard = Boolean(currentLeaderboardSvg);
   exportSvgButton.disabled = !hasLeaderboard;
   exportPngButton.disabled = !hasLeaderboard;
-  exportAllButton.disabled = !currentCombinedSvg;
+  exportGraphButton.disabled = !currentGraphSvg;
+  exportAllButton.disabled = !currentLeaderboardSvg || !currentGraphSvg;
 
   revokePreviewUrls();
   leaderboardPreview.replaceChildren();
@@ -844,16 +846,35 @@ exportPngButton.addEventListener("click", async () => {
   }
 });
 
-exportAllButton.addEventListener("click", async () => {
-  if (!currentCombinedSvg) return;
+exportGraphButton.addEventListener("click", async () => {
+  if (!currentGraphSvg) return;
 
   const format = exportAllFormat.value;
   try {
     if (format === "svg") {
-      const blob = new Blob([currentCombinedSvg], { type: "image/svg+xml;charset=utf-8" });
-      downloadBlob(blob, getExportFilename("svg", "tournoi-complet"));
+      const blob = new Blob([currentGraphSvg], { type: "image/svg+xml;charset=utf-8" });
+      downloadBlob(blob, getExportFilename("svg", "graphique"));
     } else {
-      await exportSvgAsPng(currentCombinedSvg, getExportFilename("png", "tournoi-complet"));
+      await exportSvgAsPng(currentGraphSvg, getExportFilename("png", "graphique"));
+    }
+  } catch (error) {
+    notice.textContent = "Erreur d’export du graphique : " + error.message;
+  }
+});
+
+exportAllButton.addEventListener("click", async () => {
+  if (!currentLeaderboardSvg || !currentGraphSvg) return;
+
+  const format = exportAllFormat.value;
+  try {
+    if (format === "svg") {
+      const leaderboardBlob = new Blob([currentLeaderboardSvg], { type: "image/svg+xml;charset=utf-8" });
+      const graphBlob = new Blob([currentGraphSvg], { type: "image/svg+xml;charset=utf-8" });
+      downloadBlob(leaderboardBlob, getExportFilename("svg", "classement"));
+      downloadBlob(graphBlob, getExportFilename("svg", "graphique"));
+    } else {
+      await exportSvgAsPng(currentLeaderboardSvg, getExportFilename("png", "classement"));
+      await exportSvgAsPng(currentGraphSvg, getExportFilename("png", "graphique"));
     }
   } catch (error) {
     notice.textContent = "Erreur d’export complet : " + error.message;
