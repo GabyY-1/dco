@@ -1,16 +1,4 @@
-const tournaments = [
-  // Ajoute les tournois ici. Exemple :
-  // {
-  //   id: "dualyse-cup",
-  //   title: "Dualypse Cup",
-  //   image: "assets/tournois/dualyse-cup.jpg",
-  //   game: "Super Animal Royale",
-  //   mode: "Squad",
-  //   date: "À définir",
-  //   matches: "5 manches",
-  //   format: "Équipes de 4"
-  // }
-];
+const tournaments = window.DCO_TOURNOIS || [];
 
 const grid = document.getElementById("tournament-grid");
 
