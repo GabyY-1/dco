@@ -424,3 +424,11 @@ a {
 .game-card h2{margin:0 0 9px;color:#e9ecef;font-size:1.25rem}
 .game-card p{margin:0;color:#adb5bd;font-size:.9rem;line-height:1.7}
 @media(max-width:700px){.games-empty{min-height:180px;padding:24px}}
+
+
+/* Sélecteur de langue */
+.header-actions{display:flex;align-items:center;gap:10px}
+.language-switch{display:inline-flex;align-items:center;justify-content:center;min-width:42px;height:38px;padding:0 10px;border:1px solid #343a40;border-radius:6px;color:#e9ecef;font-size:.78rem;font-weight:750;letter-spacing:.04em;text-decoration:none;transition:background 160ms ease,border-color 160ms ease}
+.language-switch:hover{background:#212529;border-color:#6c757d}
+.language-switch:focus-visible{outline:2px solid #adb5bd;outline-offset:3px}
+@media(max-width:700px){.header-actions{margin:8px 0 0 auto}.discord-join{margin:0}.language-switch{height:36px}}
