@@ -26,6 +26,7 @@ const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabasePublishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 const isEnglish = document.documentElement.lang === "en";
 const isTournamentsPage = document.body.dataset.page === "tournaments";
+const isDashboardPage = document.body.dataset.page === "dashboard";
 
 document.querySelectorAll<HTMLElement>(".current-year").forEach((element) => {
   element.textContent = String(new Date().getFullYear());
@@ -73,6 +74,152 @@ if (!supabaseUrl || !supabasePublishableKey) {
   tournamentsLink.hidden = true;
   if (isTournamentsPage) tournamentsLink.setAttribute("aria-current", "page");
   headerActions?.insertBefore(tournamentsLink, headerActions.querySelector(".language-switch") ?? null);
+
+  const dashboardLink = document.createElement("a");
+  dashboardLink.className = "dashboard-nav-link";
+  dashboardLink.href = isEnglish ? "/en/dashboard.html" : "/dashboard.html";
+  dashboardLink.textContent = isEnglish ? "Dashboard" : "Dashboard";
+  dashboardLink.hidden = true;
+  if (isDashboardPage) dashboardLink.setAttribute("aria-current", "page");
+  headerActions?.insertBefore(dashboardLink, headerActions.querySelector(".language-switch") ?? null);
+
+  let currentAdminSession: Session | null = null;
+  let adminTournaments: Tournament[] = [];
+
+  const adminRequest = async (session: Session, method = "GET", payload?: Record<string, unknown>) => {
+    const response = await fetch("/api/admin/tournaments", {
+      method,
+      headers: {
+        Authorization: `Bearer ${session.access_token}`,
+        ...(payload ? { "Content-Type": "application/json" } : {}),
+      },
+      ...(payload ? { body: JSON.stringify(payload) } : {}),
+    });
+    const result = await response.json() as { tournaments?: Tournament[]; error?: string; success?: boolean };
+    if (!response.ok) throw new Error(result.error ?? (isEnglish ? "Request failed." : "La requête a échoué."));
+    return result;
+  };
+
+  const toLocalInput = (value: string | null) => {
+    if (!value) return "";
+    const date = new Date(value);
+    const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+    return local.toISOString().slice(0, 16);
+  };
+
+  const resetTournamentForm = () => {
+    dashboardForm?.reset();
+    const id = dashboardForm?.elements.namedItem("id") as HTMLInputElement | null;
+    if (id) id.value = "";
+    const title = document.querySelector<HTMLElement>("#tournament-form-title");
+    const save = document.querySelector<HTMLButtonElement>("[data-save-tournament]");
+    const cancel = document.querySelector<HTMLButtonElement>("[data-cancel-edit]");
+    if (title) title.textContent = isEnglish ? "Create a tournament" : "Créer un tournoi";
+    if (save) save.textContent = isEnglish ? "Create tournament" : "Créer le tournoi";
+    if (cancel) cancel.hidden = true;
+    if (dashboardFeedback) dashboardFeedback.textContent = "";
+  };
+
+  const renderAdminTournaments = () => {
+    if (!adminTournamentList) return;
+    adminTournamentList.innerHTML = "";
+    if (adminTournaments.length === 0) {
+      const empty = document.createElement("p");
+      empty.className = "dashboard-empty";
+      empty.textContent = isEnglish ? "No tournaments yet." : "Aucun tournoi pour le moment.";
+      adminTournamentList.append(empty);
+      return;
+    }
+
+    adminTournaments.forEach((tournament) => {
+      const item = document.createElement("article");
+      item.className = "dashboard-tournament-item";
+      const info = document.createElement("div");
+      info.className = "dashboard-tournament-info";
+      const name = document.createElement("strong");
+      name.textContent = tournament.name;
+      const meta = document.createElement("p");
+      meta.className = "dashboard-tournament-meta";
+      const publication = tournament.status === "published"
+        ? (isEnglish ? "Published" : "Publié")
+        : tournament.status === "closed"
+          ? (isEnglish ? "Registration closed" : "Inscriptions fermées")
+          : (isEnglish ? "Draft" : "Brouillon");
+      meta.textContent = `${tournament.game} · ${publication} · ${formatDate(tournament.starts_at)}`;
+      info.append(name, meta);
+
+      const actions = document.createElement("div");
+      actions.className = "dashboard-tournament-actions";
+      const edit = document.createElement("button");
+      edit.type = "button";
+      edit.className = "dashboard-small-button";
+      edit.textContent = isEnglish ? "Edit" : "Modifier";
+      edit.addEventListener("click", () => {
+        if (!dashboardForm) return;
+        (dashboardForm.elements.namedItem("id") as HTMLInputElement).value = tournament.id;
+        (dashboardForm.elements.namedItem("name") as HTMLInputElement).value = tournament.name;
+        (dashboardForm.elements.namedItem("game") as HTMLSelectElement).value = tournament.game;
+        (dashboardForm.elements.namedItem("status") as HTMLSelectElement).value = tournament.status;
+        (dashboardForm.elements.namedItem("description") as HTMLTextAreaElement).value = tournament.description ?? "";
+        (dashboardForm.elements.namedItem("starts_at") as HTMLInputElement).value = toLocalInput(tournament.starts_at);
+        (dashboardForm.elements.namedItem("ends_at") as HTMLInputElement).value = toLocalInput(tournament.ends_at);
+        const title = document.querySelector<HTMLElement>("#tournament-form-title");
+        const save = document.querySelector<HTMLButtonElement>("[data-save-tournament]");
+        const cancel = document.querySelector<HTMLButtonElement>("[data-cancel-edit]");
+        if (title) title.textContent = isEnglish ? "Edit tournament" : "Modifier le tournoi";
+        if (save) save.textContent = isEnglish ? "Save changes" : "Enregistrer les modifications";
+        if (cancel) cancel.hidden = false;
+        dashboardForm.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "dashboard-small-button danger";
+      remove.textContent = isEnglish ? "Delete" : "Supprimer";
+      remove.addEventListener("click", async () => {
+        if (!currentAdminSession) return;
+        const confirmed = window.confirm(isEnglish
+          ? `Delete the tournament "${tournament.name}"? This cannot be undone.`
+          : `Supprimer le tournoi « ${tournament.name} » ? Cette action est définitive.`);
+        if (!confirmed) return;
+        remove.disabled = true;
+        try {
+          await adminRequest(currentAdminSession, "DELETE", { id: tournament.id });
+          await loadAdminDashboard(currentAdminSession);
+          if (dashboardFeedback) dashboardFeedback.textContent = isEnglish ? "Tournament deleted." : "Tournoi supprimé.";
+        } catch (error) {
+          if (dashboardFeedback) dashboardFeedback.textContent = error instanceof Error ? error.message : String(error);
+          remove.disabled = false;
+        }
+      });
+      actions.append(edit, remove);
+      item.append(info, actions);
+      adminTournamentList.append(item);
+    });
+  };
+
+  const loadAdminDashboard = async (session: Session) => {
+    const result = await adminRequest(session);
+    adminTournaments = result.tournaments ?? [];
+    if (dashboardContent) dashboardContent.hidden = false;
+    if (dashboardAccess) dashboardAccess.hidden = true;
+    renderAdminTournaments();
+  };
+
+  const verifyAdminAccess = async (session: Session) => {
+    currentAdminSession = session;
+    try {
+      await loadAdminDashboard(session);
+      dashboardLink.hidden = false;
+    } catch (error) {
+      dashboardLink.hidden = true;
+      if (dashboardAccess) {
+        dashboardAccess.hidden = false;
+        dashboardAccess.textContent = error instanceof Error ? error.message : (isEnglish ? "Access denied." : "Accès refusé.");
+      }
+      if (dashboardContent) dashboardContent.hidden = true;
+    }
+  };
 
   const joinedUsers = new Set<string>();
 
@@ -302,8 +449,12 @@ if (!supabaseUrl || !supabasePublishableKey) {
     });
     signOutButton.hidden = !session;
     tournamentsLink.hidden = !session;
+    dashboardLink.hidden = true;
 
     if (!session) {
+      currentAdminSession = null;
+      if (dashboardAccess) dashboardAccess.textContent = isEnglish ? "Sign in with the administrator account to continue." : "Connecte-toi avec le compte administrateur pour continuer.";
+      if (dashboardContent) dashboardContent.hidden = true;
       if (tournamentsRoot) {
         tournamentsRoot.innerHTML = "";
         const message = document.createElement("div");
@@ -332,6 +483,8 @@ if (!supabaseUrl || !supabasePublishableKey) {
         ? `Signed in as ${String(displayName)}.`
         : `Connecté en tant que ${String(displayName)}.`,
     );
+
+    void verifyAdminAccess(session);
 
     if (tournamentsRoot && tournamentsRoot.dataset.loaded !== "true") {
       tournamentsRoot.dataset.loaded = "true";
@@ -383,6 +536,48 @@ if (!supabaseUrl || !supabasePublishableKey) {
     });
   });
 
+  dashboardForm?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!currentAdminSession || !dashboardForm) return;
+    const formData = new FormData(dashboardForm);
+    const id = String(formData.get("id") ?? "");
+    const starts = String(formData.get("starts_at") ?? "");
+    const ends = String(formData.get("ends_at") ?? "");
+    const payload = {
+      ...(id ? { id } : {}),
+      name: String(formData.get("name") ?? "").trim(),
+      game: String(formData.get("game") ?? ""),
+      status: String(formData.get("status") ?? "draft"),
+      description: String(formData.get("description") ?? "").trim() || null,
+      starts_at: starts ? new Date(starts).toISOString() : null,
+      ends_at: ends ? new Date(ends).toISOString() : null,
+    };
+    const save = document.querySelector<HTMLButtonElement>("[data-save-tournament]");
+    if (save) save.disabled = true;
+    if (dashboardFeedback) dashboardFeedback.textContent = isEnglish ? "Saving…" : "Enregistrement…";
+    try {
+      await adminRequest(currentAdminSession, id ? "PATCH" : "POST", payload);
+      resetTournamentForm();
+      if (dashboardFeedback) dashboardFeedback.textContent = isEnglish ? "Tournament saved." : "Tournoi enregistré.";
+      await loadAdminDashboard(currentAdminSession);
+    } catch (error) {
+      if (dashboardFeedback) dashboardFeedback.textContent = error instanceof Error ? error.message : String(error);
+    } finally {
+      if (save) save.disabled = false;
+    }
+  });
+
+  document.querySelector<HTMLButtonElement>("[data-cancel-edit]")?.addEventListener("click", resetTournamentForm);
+  document.querySelector<HTMLButtonElement>("[data-refresh-tournaments]")?.addEventListener("click", async () => {
+    if (!currentAdminSession) return;
+    try {
+      await loadAdminDashboard(currentAdminSession);
+      if (dashboardFeedback) dashboardFeedback.textContent = isEnglish ? "List refreshed." : "Liste actualisée.";
+    } catch (error) {
+      if (dashboardFeedback) dashboardFeedback.textContent = error instanceof Error ? error.message : String(error);
+    }
+  });
+
   signOutButton.addEventListener("click", async () => {
     signOutButton.disabled = true;
     const { error } = await supabase.auth.signOut();
@@ -394,7 +589,7 @@ if (!supabaseUrl || !supabasePublishableKey) {
     }
 
     showStatus(isEnglish ? "You have been signed out." : "Tu as été déconnecté.");
-    if (isTournamentsPage) window.location.reload();
+    if (isTournamentsPage || isDashboardPage) window.location.reload();
   });
 }
 
