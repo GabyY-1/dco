@@ -8,10 +8,20 @@ declare global {
   }
 }
 
+const renderLucideIcons = () => {
+  window.lucide?.createIcons();
+};
+
 document.querySelectorAll<HTMLElement>(".current-year").forEach((element) => {
   element.textContent = String(new Date().getFullYear());
 });
 
-window.lucide?.createIcons();
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", renderLucideIcons, { once: true });
+} else {
+  renderLucideIcons();
+}
+
+window.addEventListener("load", renderLucideIcons, { once: true });
 
 export {};
