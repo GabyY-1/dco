@@ -323,7 +323,8 @@ a {
 /* Pages et navigation */
 .menu-toggle{display:none;width:42px;height:42px;padding:10px;border:1px solid #343a40;border-radius:6px;background:#212529;cursor:pointer}
 .menu-toggle span{display:block;width:18px;height:2px;margin:4px auto;background:#e9ecef}
-.page-hero,.content-wrap{width:min(100% - 64px,1120px);margin-inline:auto}
+.page-hero{width:min(100% - 64px,1120px);margin-inline:auto}
+.content-wrap{width:min(100% - 64px,1280px);margin-inline:auto}
 .page-hero{padding:104px 0 92px;border-bottom:1px solid #292929}
 .page-hero h1{max-width:850px;margin:0;color:#e9ecef;font-size:clamp(2.4rem,6vw,5rem);line-height:1.04;letter-spacing:-.055em}
 .page-intro{max-width:660px;margin:26px 0 0;color:#adb5bd;font-size:1.08rem;line-height:1.8}
