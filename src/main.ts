@@ -58,7 +58,17 @@ if (!supabaseUrl || !supabasePublishableKey) {
       : "La page des tournois est momentanément indisponible.";
   }
 } else {
-  const supabase = createClient(supabaseUrl, supabasePublishableKey);
+  const supabase = createClient(supabaseUrl, supabasePublishableKey, {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true,
+      storage: window.localStorage,
+    },
+  });
+  const isOAuthCallback =
+    new URLSearchParams(window.location.search).has("code")
+    || window.location.hash.includes("access_token=");
 
   const showStatus = (message: string) => {
     if (!authStatus) return;
@@ -74,7 +84,7 @@ if (!supabaseUrl || !supabasePublishableKey) {
   headerActions?.insertBefore(signOutButton, headerActions.querySelector(".language-switch") ?? null);
 
   const tournamentsLink = document.createElement("a");
-  tournamentsLink.className = "tournaments-nav-link";
+  tournamentsLink.className = "primary-nav-link";
   tournamentsLink.href = isEnglish ? "/en/tournaments.html" : "/tournaments.html";
   tournamentsLink.textContent = isEnglish ? "Tournaments" : "Tournois";
   tournamentsLink.hidden = true;
@@ -82,7 +92,7 @@ if (!supabaseUrl || !supabasePublishableKey) {
   primaryNav?.append(tournamentsLink);
 
   const dashboardLink = document.createElement("a");
-  dashboardLink.className = "dashboard-nav-link";
+  dashboardLink.className = "primary-nav-link";
   dashboardLink.href = isEnglish ? "/en/dashboard.html" : "/dashboard.html";
   dashboardLink.textContent = isEnglish ? "Dashboard" : "Dashboard";
   dashboardLink.hidden = true;
@@ -254,15 +264,7 @@ if (!supabaseUrl || !supabasePublishableKey) {
         return;
       }
 
-      if (result.joined) {
-        showStatus(isEnglish
-          ? "Your Discord account has joined the DCO server."
-          : "Ton compte Discord a rejoint le serveur DCO.");
-      } else if (result.alreadyMember) {
-        showStatus(isEnglish
-          ? "You are already a member of the DCO server."
-          : "Tu fais déjà partie du serveur DCO.");
-      }
+
     } catch {
       joinedUsers.delete(session.user.id);
       showStatus(isEnglish
@@ -478,18 +480,6 @@ if (!supabaseUrl || !supabasePublishableKey) {
     }
 
     const user = session.user;
-    const displayName =
-      user.user_metadata?.full_name ??
-      user.user_metadata?.name ??
-      user.user_metadata?.user_name ??
-      (isEnglish ? "your Discord account" : "ton compte Discord");
-
-    showStatus(
-      isEnglish
-        ? `Signed in as ${String(displayName)}.`
-        : `Connecté en tant que ${String(displayName)}.`,
-    );
-
     void verifyAdminAccess(session);
 
     if (tournamentsRoot && tournamentsRoot.dataset.loaded !== "true") {
@@ -508,7 +498,7 @@ if (!supabaseUrl || !supabasePublishableKey) {
 
   supabase.auth.onAuthStateChange((event, session) => {
     updateAuthUI(session);
-    if (event === "SIGNED_IN" && session) {
+    if (event === "SIGNED_IN" && session && isOAuthCallback) {
       window.setTimeout(() => {
         void joinDcoServer(session);
       }, 0);
