@@ -498,6 +498,7 @@ a {
 
 /* Boutons de connexion et d'inscription */
 .header-actions{gap:8px}
+.auth-button[hidden]{display:none}
 .auth-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:38px;padding:0 13px;border:1px solid #343a40;border-radius:6px;font:inherit;font-size:.8rem;font-weight:700;white-space:nowrap;cursor:pointer;transition:background 160ms ease,border-color 160ms ease,color 160ms ease}
 .auth-button svg{width:16px;height:16px;stroke-width:1.9}
 .auth-button-secondary{background:transparent;color:#e9ecef}
