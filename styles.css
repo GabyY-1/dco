@@ -412,3 +412,15 @@ a {
 .discord-join:hover{background:#fff;border-color:#adb5bd}
 .discord-join img{display:block;width:17px;height:17px;object-fit:contain}
 @media(max-width:700px){.navbar{row-gap:2px}.discord-join{margin:8px 0 0 auto;padding:9px 11px;font-size:.76rem}}
+
+
+/* Page des jeux */
+.games-empty{display:flex;align-items:center;justify-content:center;min-height:220px;margin-top:38px;padding:36px;border:1px solid #343a40;background:#151515;text-align:center}
+.games-empty p{max-width:440px;margin:0;color:#adb5bd;font-size:.95rem;line-height:1.8}
+.game-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;margin-top:38px}
+.game-card{overflow:hidden;border:1px solid #343a40;background:#191919}
+.game-card-image{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#212529}
+.game-card-content{padding:22px}
+.game-card h2{margin:0 0 9px;color:#e9ecef;font-size:1.25rem}
+.game-card p{margin:0;color:#adb5bd;font-size:.9rem;line-height:1.7}
+@media(max-width:700px){.games-empty{min-height:180px;padding:24px}}
