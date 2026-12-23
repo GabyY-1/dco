@@ -36,6 +36,11 @@ const authStatus = document.querySelector<HTMLElement>(".auth-status");
 const headerActions = document.querySelector<HTMLElement>(".header-actions");
 const authButtons = document.querySelectorAll<HTMLButtonElement>("[data-auth-action]");
 const tournamentsRoot = document.querySelector<HTMLElement>("[data-tournaments-root]");
+const dashboardAccess = document.querySelector<HTMLElement>("[data-dashboard-access]");
+const dashboardContent = document.querySelector<HTMLElement>("[data-dashboard-content]");
+const adminTournamentList = document.querySelector<HTMLElement>("[data-admin-tournament-list]");
+const dashboardForm = document.querySelector<HTMLFormElement>("[data-tournament-form]");
+const dashboardFeedback = document.querySelector<HTMLElement>("[data-dashboard-feedback]");
 
 if (!supabaseUrl || !supabasePublishableKey) {
   if (authStatus) {
