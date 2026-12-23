@@ -479,3 +479,7 @@ a {
   .home-game-copy h3{font-size:1.5rem}
   .home-game-copy p{font-size:.94rem}
 }
+
+
+/* Mention discrète de l'année de création dans le pied de page */
+.footer-since{display:inline-block;margin-left:7px;color:#495057;font-size:.7rem;letter-spacing:.04em}
