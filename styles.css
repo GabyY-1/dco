@@ -397,3 +397,11 @@ a {
 .value-icon{display:flex;align-items:center;justify-content:center;width:42px;height:42px;margin-bottom:16px;color:#adb5bd}
 .value-icon svg{width:24px;height:24px;stroke-width:1.6}
 @media(max-width:700px){.feature-icon{margin-top:18px}}
+
+
+/* Navigation toujours visible, sans menu mobile */
+@media(max-width:700px){
+  .navbar{height:auto;min-height:68px;flex-wrap:wrap;padding:12px 0}
+  .nav-links{display:flex;position:static;width:100%;flex-direction:row;justify-content:space-between;align-items:center;gap:8px;padding:8px 0 0;border:0;background:transparent}
+  .nav-link{padding:8px 0;font-size:.76rem}
+}
