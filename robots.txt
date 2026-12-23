@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://dco.smlf.dev/sitemap.xml
+Sitemap: https://gabyy-1.github.io/dco/sitemap.xml
