@@ -479,7 +479,6 @@ if (!supabaseUrl || !supabasePublishableKey) {
       return;
     }
 
-    const user = session.user;
     void verifyAdminAccess(session);
 
     if (tournamentsRoot && tournamentsRoot.dataset.loaded !== "true") {
