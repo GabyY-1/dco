@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
   <title>Dualypse Competition Organisation</title>
-  <meta name="description" content="Site officiel de Dualypse Competition Organisation (DCO).">
+  <meta name="description" content="DCO réunit les joueurs autour du jeu compétitif, de la communauté et de la progression.">
   <meta name="application-name" content="DCO">
   <meta name="author" content="DCO">
   <meta name="publisher" content="DCO">
@@ -29,14 +29,14 @@
   <meta property="og:locale" content="fr_FR">
   <meta property="og:site_name" content="DCO">
   <meta property="og:title" content="Dualypse Competition Organisation">
-  <meta property="og:description" content="Site officiel de Dualypse Competition Organisation (DCO).">
+  <meta property="og:description" content="DCO réunit les joueurs autour du jeu compétitif, de la communauté et de la progression.">
   <meta property="og:url" content="https://dco.smlf.dev/">
   <meta property="og:image" content="https://dco.smlf.dev/assets/logo.png">
   <meta property="og:image:alt" content="Logo de DCO">
 
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Dualypse Competition Organisation">
-  <meta name="twitter:description" content="Site officiel de Dualypse Competition Organisation (DCO).">
+  <meta name="twitter:description" content="DCO réunit les joueurs autour du jeu compétitif, de la communauté et de la progression.">
   <meta name="twitter:image" content="https://dco.smlf.dev/assets/logo.png">
   <meta name="twitter:image:alt" content="Logo de DCO">
 </head>
@@ -49,14 +49,12 @@
         <img class="brand-logo" src="assets/logo.svg" alt="">
         <span class="brand-name">DCO</span>
       </a>
-
-      
-      <div class="nav-links" id="nav-links">
-        <a class="nav-link" href="index.html" aria-current="page">Accueil</a>
-        <a class="nav-link" href="organisation.html">Organisation</a>
-        <a class="nav-link" href="jeux.html">Jeux</a>
+      <div class="header-actions">
+        <a class="discord-join" href="https://discord.gg/T8tvnnwZyz" target="_blank" rel="noopener noreferrer">
+          <img src="assets/discord-sombre.svg" alt="">
+          <span>Rejoindre le serveur Discord</span>
+        </a>
       </div>
-      <div class="header-actions"><a class="language-switch" href="en/index.html" lang="en" aria-label="Switch to English">FR</a><a class="discord-join" href="https://discord.gg/T8tvnnwZyz" target="_blank" rel="noopener noreferrer"><img src="assets/discord-sombre.svg" alt=""><span>Rejoindre le serveur Discord</span></a></div>
     </nav>
   </header>
 
@@ -76,18 +74,56 @@
 
     <section class="content-section home-about" id="organisation" aria-labelledby="about-title">
       <div class="content-wrap split-layout">
-        <div><p class="section-kicker">BIENVENUE CHEZ DCO</p><h2 id="about-title">Jouer, progresser et se retrouver.</h2></div>
-        <div class="prose"><p>DCO s'intéresse au jeu compétitif et à celles et ceux qui le font vivre. Notre but : proposer un cadre simple pour jouer, se retrouver et partager cette passion.</p><a class="text-link" href="organisation.html">Découvrir l'organisation <i data-lucide="arrow-up-right" aria-hidden="true"></i></a></div>
+        <div>
+          <p class="section-kicker">BIENVENUE CHEZ DCO</p>
+          <h2 id="about-title">Jouer, progresser et se retrouver.</h2>
+        </div>
+        <div class="prose">
+          <p>DCO est une organisation indépendante tournée vers le jeu compétitif. Elle rassemble des joueurs autour d'une même envie : jouer, partager de bons moments et faire vivre leur communauté.</p>
+          <p>Nous voulons proposer un cadre clair, où chacun peut trouver sa place, profiter du jeu et progresser à son rythme.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="content-section content-section-muted" id="principes" aria-labelledby="principles-title">
+      <div class="content-wrap">
+        <p class="section-kicker">NOS PRINCIPES</p>
+        <h2 id="principles-title">Ce qui guide DCO.</h2>
+        <div class="feature-grid">
+          <article class="feature-card">
+            <span class="feature-index">01</span>
+            <span class="feature-icon"><i data-lucide="clipboard-list" aria-hidden="true"></i></span>
+            <h3>Organisation</h3>
+            <p>Des informations claires, des activités bien encadrées et une organisation simple à suivre.</p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-index">02</span>
+            <span class="feature-icon"><i data-lucide="users" aria-hidden="true"></i></span>
+            <h3>Communauté</h3>
+            <p>Un espace pour se retrouver, jouer ensemble et partager sa passion dans une bonne ambiance.</p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-index">03</span>
+            <span class="feature-icon"><i data-lucide="trending-up" aria-hidden="true"></i></span>
+            <h3>Progression</h3>
+            <p>Encourager chacun à apprendre, à s'améliorer et à avancer à son propre rythme.</p>
+          </article>
+        </div>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer"><div class="footer-inner">
-      <a class="footer-brand" href="index.html" aria-label="DCO, retour à l'accueil"><img src="assets/logo.svg" alt=""><span>DCO</span></a>
-      <div class="footer-nav"><a href="organisation.html">Organisation</a><a href="jeux.html">Jeux</a></div>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <a class="footer-brand" href="./" aria-label="DCO, retour à l'accueil">
+        <img src="assets/logo.svg" alt="">
+        <span>DCO</span>
+      </a>
       <p class="copyright">© <span class="current-year">2026</span> Dualypse Competition Organisation.</p>
-    </div></footer><script src="https://unpkg.com/lucide@latest"></script>
-  <script src="script.js"></script>
+    </div>
+  </footer>
 
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="script.js"></script>
 </body>
 </html>
