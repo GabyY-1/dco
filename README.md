@@ -1,57 +1,57 @@
 # DCO
 
-Site officiel de **Dualypse Competition Organisation**.
+Site officiel de **Dualypse Competition Organisation**, une organisation dédiée à la compétition gaming et à sa communauté.
 
-## Stack
+🌐 **Site web :** https://gabyy-1.github.io/dco-web/
 
-- HTML pour les pages
-- CSS pour le design
-- TypeScript pour la logique du site
-- Vite pour le serveur de développement et la compilation
-- Vercel pour l'hébergement
+## Présentation
 
-## Développement
+Le site présente DCO, ses activités et les jeux concernés. Il est disponible en français et en anglais.
 
-Prérequis : Node.js 20.19+ ou 22.12+.
+## Technologies
 
-```bash
-npm install
-npm run dev
-```
+- **HTML5** pour la structure des pages
+- **CSS3** pour le design et les animations
+- **JavaScript** pour les interactions
+- **GitHub Pages** pour l'hébergement
 
-Le serveur de développement Vite affiche l'adresse locale à ouvrir dans le navigateur.
+Le site est statique : aucune installation de dépendances ni compilation n'est nécessaire.
 
-## Vérification et compilation
+## Structure du projet
 
-```bash
-npm run build
-npm run preview
-```
-
-La commande de build vérifie les types TypeScript puis génère le site optimisé dans `dist/`.
-
-## Structure
-
-```
+```text
 .
+├── .github/
+│   └── workflows/
+│       └── pages.yml
 ├── assets/
+│   ├── images et logos
+│   └── icônes
 ├── en/
 │   └── index.html
 ├── src/
-│   └── main.ts
+│   └── main.js
 ├── index.html
 ├── styles.css
-├── package.json
-├── tsconfig.json
-├── vite.config.ts
 ├── robots.txt
-└── sitemap.xml
+├── sitemap.xml
+└── README.md
 ```
+
+## Développement local
+
+Tu peux ouvrir directement `index.html` dans un navigateur pour consulter le site.
+
+Pour travailler avec un serveur local, utilise par exemple l'extension **Live Server** de Visual Studio Code, puis ouvre `index.html`.
 
 ## Déploiement
 
-Le dépôt est relié à Vercel. La commande de build est `npm run build` et le dossier de sortie est `dist`. Les changements poussés sur `main` déclenchent le déploiement automatique.
+Le site est publié avec **GitHub Pages**.
 
-## Authentification et administration
+Le workflow situé dans `.github/workflows/pages.yml` déploie automatiquement le contenu du dépôt à chaque mise à jour de la branche `main`.
 
-L'authentification Discord et le tableau de bord administrateur ne sont pas encore activés. L'identifiant Discord de l'administrateur devra être configuré dans une variable d'environnement serveur Vercel, puis vérifié côté serveur. Il ne doit pas être intégré au code envoyé au navigateur.
+Aucune commande de build n'est requise.
+
+## Contribution
+
+Les modifications du site se font directement dans les fichiers HTML, CSS, JavaScript et les ressources du dossier `assets/`.
