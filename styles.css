@@ -405,3 +405,10 @@ a {
   .nav-links{display:flex;position:static;width:100%;flex-direction:row;justify-content:space-between;align-items:center;gap:8px;padding:8px 0 0;border:0;background:transparent}
   .nav-link{padding:8px 0;font-size:.76rem}
 }
+
+
+/* Bouton rejoindre Discord */
+.discord-join{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:10px 14px;border:1px solid #343a40;border-radius:6px;background:#e9ecef;color:#111;text-decoration:none;font-size:.82rem;font-weight:700;white-space:nowrap;transition:background 160ms ease,border-color 160ms ease}
+.discord-join:hover{background:#fff;border-color:#adb5bd}
+.discord-join img{display:block;width:17px;height:17px;object-fit:contain}
+@media(max-width:700px){.navbar{row-gap:2px}.discord-join{margin:8px 0 0 auto;padding:9px 11px;font-size:.76rem}}
