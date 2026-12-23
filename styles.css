@@ -444,3 +444,17 @@ a {
 
 /* Aligner le bouton Discord sur le bord droit du titre */
 .home-heading-row{width:100%;justify-content:space-between}
+
+
+/* Première section de présentation */
+.home-intro-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);align-items:center;gap:64px}
+.home-intro-image{overflow:hidden;min-width:0;aspect-ratio:16/9;background:#191919}
+.home-intro-image img{display:block;width:100%;height:100%;object-fit:cover}
+.home-intro-copy{max-width:560px}
+.home-intro-copy h2{max-width:560px;margin:0 0 22px;color:#e9ecef;font-size:clamp(1.8rem,4vw,3rem);line-height:1.15;letter-spacing:-.04em}
+.home-intro-copy>p:last-child{margin:0;color:#adb5bd;font-size:1rem;line-height:1.85}
+@media(max-width:700px){
+  .home-intro-layout{grid-template-columns:1fr;gap:28px}
+  .home-intro-copy h2{font-size:clamp(1.7rem,8vw,2.4rem)}
+  .home-intro-copy>p:last-child{font-size:.94rem}
+}
