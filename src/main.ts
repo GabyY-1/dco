@@ -46,6 +46,50 @@ if (!supabaseUrl || !supabasePublishableKey) {
   signOutButton.hidden = true;
   headerActions?.insertBefore(signOutButton, headerActions.querySelector(".language-switch") ?? null);
 
+  const joinedUsers = new Set<string>();
+
+  const joinDcoServer = async (session: Session) => {
+    if (!session.provider_token || joinedUsers.has(session.user.id)) return;
+    joinedUsers.add(session.user.id);
+
+    try {
+      const response = await fetch("/api/discord/join", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${session.access_token}`,
+        },
+        body: JSON.stringify({ providerToken: session.provider_token }),
+      });
+      const result = await response.json() as { joined?: boolean; alreadyMember?: boolean; error?: string };
+
+      if (!response.ok) {
+        joinedUsers.delete(session.user.id);
+        showStatus(
+          document.documentElement.lang === "en"
+            ? `Discord server join failed: ${result.error ?? "please try again later"}`
+            : `Impossible de rejoindre le serveur Discord : ${result.error ?? "réessaie plus tard"}`,
+        );
+        return;
+      }
+
+      if (result.joined) {
+        showStatus(document.documentElement.lang === "en"
+          ? "Your Discord account has joined the DCO server."
+          : "Ton compte Discord a rejoint le serveur DCO.");
+      } else if (result.alreadyMember) {
+        showStatus(document.documentElement.lang === "en"
+          ? "You are already a member of the DCO server."
+          : "Tu fais déjà partie du serveur DCO.");
+      }
+    } catch {
+      joinedUsers.delete(session.user.id);
+      showStatus(document.documentElement.lang === "en"
+        ? "Unable to contact the DCO server. Please try again later."
+        : "Impossible de contacter le serveur DCO. Réessaie plus tard.");
+    }
+  };
+
   const updateAuthUI = (session: Session | null) => {
     authButtons.forEach((button) => {
       button.hidden = Boolean(session);
@@ -76,8 +120,13 @@ if (!supabaseUrl || !supabasePublishableKey) {
     updateAuthUI(data.session);
   });
 
-  supabase.auth.onAuthStateChange((_event, session) => {
+  supabase.auth.onAuthStateChange((event, session) => {
     updateAuthUI(session);
+    if (event === "SIGNED_IN" && session) {
+      window.setTimeout(() => {
+        void joinDcoServer(session);
+      }, 0);
+    }
   });
 
   authButtons.forEach((button) => {
@@ -92,6 +141,7 @@ if (!supabaseUrl || !supabasePublishableKey) {
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "discord",
         options: {
+          scopes: "identify guilds.join",
           redirectTo: window.location.origin + window.location.pathname,
         },
       });
