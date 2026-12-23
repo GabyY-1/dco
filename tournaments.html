@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tournois | DCO</title>
+  <meta name="description" content="Retrouve les tournois DCO en cours, à venir et terminés.">
+  <meta name="application-name" content="DCO">
+  <meta name="author" content="DCO">
+  <meta name="publisher" content="DCO">
+  <meta name="language" content="French">
+  <meta name="content-language" content="fr">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="theme-color" content="#111111">
+  <meta name="color-scheme" content="dark">
+  <link rel="canonical" href="https://dco.smlf.dev/tournaments.html">
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="tournaments">
+  <a class="skip-link" href="#main-content">Aller au contenu</a>
+  <header class="site-header">
+    <nav class="navbar" aria-label="Navigation principale">
+      <a class="brand" href="/" aria-label="DCO, accueil">
+        <img class="brand-logo" src="assets/logo.svg" alt="">
+        <span class="brand-name">DCO</span>
+      </a>
+      <div class="header-actions">
+        <button class="auth-button auth-button-secondary" type="button" data-auth-action="login"><i data-lucide="log-in" aria-hidden="true"></i><span>Connexion</span></button>
+        <button class="auth-button auth-button-primary" type="button" data-auth-action="signup"><i data-lucide="user-plus" aria-hidden="true"></i><span>Inscription</span></button>
+        <a class="language-switch" href="/en/tournaments.html" lang="en" aria-label="Switch to English">EN</a>
+      </div>
+      <p class="auth-status" role="status" aria-live="polite" hidden></p>
+    </nav>
+  </header>
+  <main id="main-content">
+    <section class="tournaments-page">
+      <div class="tournaments-heading">
+        <div><h1>Tournois</h1><p>Retrouve les compétitions DCO, consulte les dates et suis leur évolution.</p></div>
+      </div>
+      <div class="tournament-filters" aria-label="Filtres des tournois">
+        <input class="tournament-filter" id="tournament-search" type="search" placeholder="Rechercher un tournoi ou un jeu…" aria-label="Rechercher un tournoi ou un jeu">
+        <select class="tournament-filter" id="tournament-game-filter" aria-label="Filtrer par jeu"><option value="">Tous les jeux</option></select>
+        <select class="tournament-filter" id="tournament-status-filter" aria-label="Filtrer par statut">
+          <option value="">Tous les statuts</option><option value="ongoing">En cours</option><option value="upcoming">À venir</option><option value="finished">Terminés</option>
+        </select>
+      </div>
+      <div id="tournaments-root" data-tournaments-root aria-live="polite"></div>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="footer-inner"><a class="footer-brand" href="/" aria-label="DCO, retour à l'accueil"><img src="assets/logo.svg" alt=""><span>DCO</span></a><p class="copyright">© <span class="current-year">2026</span> Dualypse Competition Organisation. <span class="footer-since">Depuis 2026</span></p></div></footer>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
