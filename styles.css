@@ -434,10 +434,10 @@ a {
 @media(max-width:700px){.header-actions{margin:8px 0 0 auto}.discord-join{margin:0}.language-switch{height:36px}}
 
 
-/* Bouton Discord placé à côté de l'identité DCO */
-.navbar{justify-content:flex-start}
-.navbar>.discord-join{margin-left:22px}
-@media(max-width:600px){
-  .navbar>.discord-join{margin-left:14px;padding:8px 10px;font-size:.7rem;gap:7px}
-  .navbar>.discord-join img{width:15px;height:15px}
+/* Bouton Discord placé à droite du titre principal */
+.home-heading-row{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.home-heading-row .discord-join{margin:0}
+@media(max-width:700px){
+  .home-heading-row{gap:14px}
+  .home-heading-row .discord-join{padding:9px 11px;font-size:.76rem}
 }
