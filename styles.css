@@ -606,3 +606,43 @@ a {
  .primary-nav{grid-column:1/-1;grid-row:2;justify-self:center;max-width:100%;overflow-x:auto}
  .primary-nav-link,.tournaments-nav-link,.dashboard-nav-link{min-height:34px;padding:0 12px;font-size:.77rem}
 }
+
+
+/* Navigation: liens homogènes et centrés */
+.site-header .navbar .primary-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.site-header .navbar .primary-nav > a,
+.site-header .navbar .primary-nav > a:visited {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0 15px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  color: #adb5bd;
+  font-size: .82rem;
+  font-weight: 650;
+  text-decoration: none !important;
+  white-space: nowrap;
+  transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+.site-header .navbar .primary-nav > a:hover {
+  background: #212529;
+  color: #e9ecef;
+}
+.site-header .navbar .primary-nav > a[aria-current="page"] {
+  border-color: #343a40;
+  background: #292929;
+  color: #f8f9fa;
+}
+@media (max-width: 760px) {
+  .site-header .navbar .primary-nav > a {
+    min-height: 34px;
+    padding: 0 12px;
+    font-size: .77rem;
+  }
+}
