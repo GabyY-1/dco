@@ -646,3 +646,132 @@ a {
     font-size: .77rem;
   }
 }
+
+
+/* Animations discrètes */
+@keyframes hero-enter {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.home-banner {
+  animation: hero-enter 850ms cubic-bezier(.2,.7,.2,1) both;
+}
+
+.home-title-bar {
+  animation: hero-enter 750ms 120ms cubic-bezier(.2,.7,.2,1) both;
+}
+
+.site-header {
+  animation: header-enter 600ms ease both;
+}
+
+@keyframes header-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.nav-link::after,
+.primary-nav-link::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 3px;
+  left: 0;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 220ms ease;
+}
+
+.nav-link:hover::after,
+.nav-link:focus-visible::after,
+.primary-nav-link:hover::after {
+  transform: scaleX(1);
+}
+
+.nav-link,
+.primary-nav-link {
+  position: relative;
+}
+
+.motion-ready .reveal-on-scroll {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 650ms ease, transform 650ms cubic-bezier(.2,.7,.2,1);
+}
+
+.motion-ready .reveal-on-scroll.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.feature-card,
+.game-card,
+.team-card,
+.tournament-card {
+  transition: transform 220ms ease, border-color 220ms ease, background 220ms ease;
+}
+
+.feature-card:hover,
+.game-card:hover,
+.team-card:hover,
+.tournament-card:hover {
+  transform: translateY(-4px);
+  border-color: #59636d;
+}
+
+.home-intro-image img,
+.home-game-image img,
+.game-card-image,
+.team-avatar img {
+  transition: transform 500ms cubic-bezier(.2,.7,.2,1);
+}
+
+.home-intro-image:hover img,
+.home-game-image:hover img,
+.game-card:hover .game-card-image,
+.team-card:hover .team-avatar img {
+  transform: scale(1.035);
+}
+
+.discord-join,
+.auth-button,
+.language-switch {
+  transition: transform 180ms ease, background 180ms ease, border-color 180ms ease;
+}
+
+.discord-join:hover,
+.auth-button:hover,
+.language-switch:hover {
+  transform: translateY(-2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-banner,
+  .home-title-bar,
+  .site-header {
+    animation: none !important;
+  }
+
+  .motion-ready .reveal-on-scroll {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .feature-card,
+  .game-card,
+  .team-card,
+  .tournament-card,
+  .home-intro-image img,
+  .home-game-image img,
+  .game-card-image,
+  .team-avatar img,
+  .discord-join,
+  .auth-button,
+  .language-switch {
+    transition: none !important;
+  }
+}
