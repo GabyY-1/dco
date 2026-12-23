@@ -20,7 +20,7 @@ interface TournamentInput {
   starts_at?: string | null;
   ends_at?: string | null;
 }
-const ADMIN_DISCORD_ID = "1321123582402756691";
+
 
 function parseBody(body: unknown): TournamentInput | null {
   try {
@@ -50,12 +50,13 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
   const supabaseUrl = process.env.SUPABASE_URL;
   const publishableKey = process.env.SUPABASE_PUBLISHABLE_KEY;
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const adminDiscordId = process.env.DCO_ADMIN_DISCORD_ID;
   const authorization = req.headers.authorization;
   const accessToken = typeof authorization === "string" && authorization.startsWith("Bearer ")
     ? authorization.slice(7)
     : "";
 
-  if (!supabaseUrl || !publishableKey || !serviceRoleKey) {
+  if (!supabaseUrl || !publishableKey || !serviceRoleKey || !adminDiscordId) {
     return res.status(500).json({ error: "Configuration serveur incomplète. Vérifie les variables Supabase de Vercel." });
   }
   if (!accessToken) return res.status(401).json({ error: "Connexion requise." });
@@ -69,7 +70,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
   const discordIdentity = userData.user.identities?.find((identity) => identity.provider === "discord");
   const identityData = discordIdentity?.identity_data as Record<string, unknown> | undefined;
   const discordId = identityData?.sub ?? identityData?.provider_id;
-  if (discordId !== ADMIN_DISCORD_ID) return res.status(403).json({ error: "Accès réservé à l'administration DCO." });
+  if (discordId !== adminDiscordId) return res.status(403).json({ error: "Accès réservé à l'administration DCO." });
 
   const adminClient = createClient(supabaseUrl, serviceRoleKey, {
     auth: { persistSession: false, autoRefreshToken: false },
