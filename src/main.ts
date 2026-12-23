@@ -34,6 +34,7 @@ document.querySelectorAll<HTMLElement>(".current-year").forEach((element) => {
 
 const authStatus = document.querySelector<HTMLElement>(".auth-status");
 const headerActions = document.querySelector<HTMLElement>(".header-actions");
+const primaryNav = document.querySelector<HTMLElement>(".primary-nav");
 const authButtons = document.querySelectorAll<HTMLButtonElement>("[data-auth-action]");
 const tournamentsRoot = document.querySelector<HTMLElement>("[data-tournaments-root]");
 const dashboardAccess = document.querySelector<HTMLElement>("[data-dashboard-access]");
@@ -78,7 +79,7 @@ if (!supabaseUrl || !supabasePublishableKey) {
   tournamentsLink.textContent = isEnglish ? "Tournaments" : "Tournois";
   tournamentsLink.hidden = true;
   if (isTournamentsPage) tournamentsLink.setAttribute("aria-current", "page");
-  headerActions?.insertBefore(tournamentsLink, headerActions.querySelector(".language-switch") ?? null);
+  primaryNav?.append(tournamentsLink);
 
   const dashboardLink = document.createElement("a");
   dashboardLink.className = "dashboard-nav-link";
@@ -86,7 +87,7 @@ if (!supabaseUrl || !supabasePublishableKey) {
   dashboardLink.textContent = isEnglish ? "Dashboard" : "Dashboard";
   dashboardLink.hidden = true;
   if (isDashboardPage) dashboardLink.setAttribute("aria-current", "page");
-  headerActions?.insertBefore(dashboardLink, headerActions.querySelector(".language-switch") ?? null);
+  primaryNav?.append(dashboardLink);
 
   let currentAdminSession: Session | null = null;
   let adminTournaments: Tournament[] = [];
