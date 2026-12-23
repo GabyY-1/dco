@@ -15,6 +15,8 @@ export default defineConfig(({ mode }) => {
           english: "en/index.html",
           tournaments: "tournaments.html",
           englishTournaments: "en/tournaments.html",
+          dashboard: "dashboard.html",
+          englishDashboard: "en/dashboard.html",
         },
       },
     },
