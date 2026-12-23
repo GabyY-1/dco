@@ -13,6 +13,8 @@ export default defineConfig(({ mode }) => {
         input: {
           main: "index.html",
           english: "en/index.html",
+          tournaments: "tournaments.html",
+          englishTournaments: "en/tournaments.html",
         },
       },
     },
