@@ -459,3 +459,8 @@ a {
   .home-intro-copy h2{font-size:clamp(1.7rem,8vw,2.4rem)}
   .home-intro-copy>p:last-child{font-size:.94rem}
 }
+
+
+/* Description principale sous le titre */
+.home-description{max-width:920px;margin:22px 0 0;color:#adb5bd;font-size:clamp(1.05rem,2vw,1.45rem);font-weight:500;line-height:1.65;letter-spacing:-.015em}
+@media(max-width:700px){.home-description{margin-top:16px;font-size:1rem;line-height:1.7}}
