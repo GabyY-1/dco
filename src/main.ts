@@ -22,8 +22,12 @@ document.querySelectorAll<HTMLButtonElement>("[data-auth-action]").forEach((butt
     const isEnglish = document.documentElement.lang === "en";
 
     authStatus.textContent = isEnglish
-      ? "Discord sign-in is not connected yet. It will handle both login and account creation."
-      : "La connexion Discord n'est pas encore configurée. Elle permettra la connexion et la création de compte.";
+      ? isSignup
+        ? "Discord sign-up is not connected yet. Account creation will use your Discord account."
+        : "Discord login is not connected yet. You will be able to sign in with your Discord account."
+      : isSignup
+        ? "L'inscription Discord n'est pas encore configurée. La création du compte se fera avec Discord."
+        : "La connexion Discord n'est pas encore configurée. Tu pourras te connecter avec ton compte Discord.";
     authStatus.hidden = false;
   });
 });
