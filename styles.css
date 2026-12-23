@@ -494,3 +494,17 @@ a {
 
 /* Deuxième jeu : image à gauche, texte à droite */
 .home-game-reverse{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}
+
+
+/* Boutons de connexion et d'inscription */
+.header-actions{gap:8px}
+.auth-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:38px;padding:0 13px;border:1px solid #343a40;border-radius:6px;font:inherit;font-size:.8rem;font-weight:700;white-space:nowrap;cursor:pointer;transition:background 160ms ease,border-color 160ms ease,color 160ms ease}
+.auth-button svg{width:16px;height:16px;stroke-width:1.9}
+.auth-button-secondary{background:transparent;color:#e9ecef}
+.auth-button-secondary:hover{background:#212529;border-color:#6c757d}
+.auth-button-primary{background:#e9ecef;border-color:#e9ecef;color:#111}
+.auth-button-primary:hover{background:#fff;border-color:#fff}
+.auth-button:focus-visible{outline:2px solid #adb5bd;outline-offset:3px}
+.auth-status{position:absolute;top:calc(100% + 8px);right:max(32px,calc((100vw - 1280px)/2));z-index:1001;margin:0;padding:10px 14px;border:1px solid #343a40;border-radius:6px;background:#191919;color:#adb5bd;font-size:.8rem;line-height:1.5}
+.auth-status[hidden]{display:none}
+@media(max-width:700px){.header-actions{gap:6px;margin:8px 0 0 auto}.auth-button{min-height:36px;padding:0 9px;font-size:.74rem;gap:6px}.auth-button svg{width:14px;height:14px}.auth-status{right:20px;left:20px}}
