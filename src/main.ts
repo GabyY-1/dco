@@ -141,7 +141,7 @@ if (!supabaseUrl || !supabasePublishableKey) {
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "discord",
         options: {
-          scopes: "identify guilds.join",
+          scopes: "identify email guilds.join",
           redirectTo: window.location.origin + window.location.pathname,
         },
       });
