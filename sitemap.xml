@@ -2,15 +2,15 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>https://dco.smlf.dev/</loc>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://dco.smlf.dev/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://dco.smlf.dev/en/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://dco.smlf.dev/"/>
+    <loc>https://gabyy-1.github.io/dco/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://gabyy-1.github.io/dco/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://gabyy-1.github.io/dco/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://gabyy-1.github.io/dco/"/>
   </url>
   <url>
-    <loc>https://dco.smlf.dev/en/</loc>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://dco.smlf.dev/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://dco.smlf.dev/en/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://dco.smlf.dev/"/>
+    <loc>https://gabyy-1.github.io/dco/en/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://gabyy-1.github.io/dco/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://gabyy-1.github.io/dco/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://gabyy-1.github.io/dco/"/>
   </url>
 </urlset>
