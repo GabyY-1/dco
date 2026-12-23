@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Administration | DCO</title>
+  <meta name="description" content="Gestion de l'organisation DCO.">
+  <meta name="application-name" content="DCO"><meta name="author" content="DCO"><meta name="publisher" content="DCO">
+  <meta name="language" content="French"><meta name="content-language" content="fr">
+  <meta name="referrer" content="strict-origin-when-cross-origin"><meta name="theme-color" content="#111111"><meta name="color-scheme" content="dark">
+  <link rel="canonical" href="https://dco.smlf.dev/dashboard.html">
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg"><link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="dashboard">
+  <a class="skip-link" href="#main-content">Aller au contenu</a>
+  <header class="site-header"><nav class="navbar" aria-label="Navigation principale">
+    <a class="brand" href="/" aria-label="DCO, accueil"><img class="brand-logo" src="assets/logo.svg" alt=""><span class="brand-name">DCO</span></a>
+    <div class="header-actions">
+      <button class="auth-button auth-button-secondary" type="button" data-auth-action="login"><i data-lucide="log-in" aria-hidden="true"></i><span>Connexion</span></button>
+      <button class="auth-button auth-button-primary" type="button" data-auth-action="signup"><i data-lucide="user-plus" aria-hidden="true"></i><span>Inscription</span></button>
+      <a class="language-switch" href="/en/dashboard.html" lang="en" aria-label="Switch to English">EN</a>
+    </div>
+    <p class="auth-status" role="status" aria-live="polite" hidden></p>
+  </nav></header>
+  <main id="main-content">
+    <section class="dashboard-page">
+      <div class="dashboard-heading"><div><p class="dashboard-eyebrow">ESPACE ADMINISTRATEUR</p><h1>Dashboard</h1><p>Gère les compétitions et leur publication sur le site DCO.</p></div><a class="dashboard-back-link" href="/">Retour au site</a></div>
+      <div class="dashboard-access" data-dashboard-access role="status">Vérification des accès…</div>
+      <div class="dashboard-content" data-dashboard-content hidden>
+        <section class="dashboard-panel" aria-labelledby="tournament-form-title">
+          <div class="dashboard-panel-heading"><div><p class="dashboard-eyebrow">TOURNOIS</p><h2 id="tournament-form-title">Créer un tournoi</h2></div><span class="dashboard-panel-note">Gestion</span></div>
+          <form class="dashboard-form" data-tournament-form>
+            <input type="hidden" name="id">
+            <label>Nom du tournoi<input name="name" maxlength="120" required placeholder="Ex. DCO Championship"></label>
+            <div class="dashboard-form-row">
+              <label>Jeu<select name="game" required><option value="">Choisir un jeu</option><option>Super Animal Royale</option><option>Rocket League</option></select></label>
+              <label>Publication<select name="status" required><option value="draft">Brouillon</option><option value="published">Publié</option><option value="closed">Inscriptions fermées</option></select></label>
+            </div>
+            <label>Description<textarea name="description" rows="4" maxlength="2000" placeholder="Présente le tournoi…"></textarea></label>
+            <div class="dashboard-form-row">
+              <label>Date et heure de début<input name="starts_at" type="datetime-local"></label>
+              <label>Date et heure de fin<input name="ends_at" type="datetime-local"></label>
+            </div>
+            <p class="dashboard-form-hint">Les dates déterminent automatiquement si le tournoi est à venir, en cours ou terminé.</p>
+            <div class="dashboard-form-actions"><button class="auth-button auth-button-primary" type="submit" data-save-tournament>Créer le tournoi</button><button class="auth-button auth-button-secondary" type="button" data-cancel-edit hidden>Annuler la modification</button></div>
+            <p class="dashboard-feedback" data-dashboard-feedback role="status" aria-live="polite"></p>
+          </form>
+        </section>
+        <section class="dashboard-panel dashboard-list-panel" aria-labelledby="tournament-list-title">
+          <div class="dashboard-panel-heading"><div><p class="dashboard-eyebrow">BASE DE DONNÉES</p><h2 id="tournament-list-title">Tous les tournois</h2></div><button class="auth-button auth-button-secondary" type="button" data-refresh-tournaments><i data-lucide="refresh-cw" aria-hidden="true"></i>Actualiser</button></div>
+          <div class="dashboard-tournament-list" data-admin-tournament-list><p class="dashboard-empty">Chargement…</p></div>
+        </section>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="footer-inner"><a class="footer-brand" href="/" aria-label="DCO, retour à l'accueil"><img src="assets/logo.svg" alt=""><span>DCO</span></a><p class="copyright">© <span class="current-year">2026</span> Dualypse Competition Organisation. <span class="footer-since">Depuis 2026</span></p></div></footer>
+  <script src="https://unpkg.com/lucide@latest"></script><script type="module" src="/src/main.ts"></script>
+</body></html>
