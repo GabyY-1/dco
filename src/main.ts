@@ -244,11 +244,15 @@ if (!supabaseUrl || !supabasePublishableKey) {
           const difference = priority[a.state] - priority[b.state];
           if (difference !== 0) return difference;
 
-          const aDate = a.tournament.starts_at ? new Date(a.tournament.starts_at).getTime() : Number.MAX_SAFE_INTEGER;
-          const bDate = b.tournament.starts_at ? new Date(b.tournament.starts_at).getTime() : Number.MAX_SAFE_INTEGER;
-          if (a.state === "upcoming") return aDate - bDate;
-          if (a.state === "finished") return bDate - aDate;
-          return aDate - bDate;
+          const aStart = a.tournament.starts_at ? new Date(a.tournament.starts_at).getTime() : Number.MAX_SAFE_INTEGER;
+          const bStart = b.tournament.starts_at ? new Date(b.tournament.starts_at).getTime() : Number.MAX_SAFE_INTEGER;
+          if (a.state === "upcoming") return aStart - bStart;
+          if (a.state === "finished") {
+            const aEnd = a.tournament.ends_at ? new Date(a.tournament.ends_at).getTime() : aStart;
+            const bEnd = b.tournament.ends_at ? new Date(b.tournament.ends_at).getTime() : bStart;
+            return bEnd - aEnd;
+          }
+          return aStart - bStart;
         });
 
       tournamentsRoot.innerHTML = "";
