@@ -53,8 +53,17 @@
         <span class="brand-name">DCO</span>
       </a>
       <div class="header-actions">
+        <button class="auth-button auth-button-secondary" type="button" data-auth-action="login">
+          <i data-lucide="log-in" aria-hidden="true"></i>
+          <span>Log in</span>
+        </button>
+        <button class="auth-button auth-button-primary" type="button" data-auth-action="signup">
+          <i data-lucide="user-plus" aria-hidden="true"></i>
+          <span>Sign up</span>
+        </button>
         <a class="language-switch" href="../" lang="fr" aria-label="Switch to French">FR</a>
       </div>
+      <p class="auth-status" role="status" aria-live="polite" hidden></p>
     </nav>
   </header>
 
