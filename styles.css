@@ -150,7 +150,7 @@ a {
   width: min(100% - 64px, 1280px);
   min-height: 132px;
   margin-inline: auto;
-  padding: 24px 0;
+  padding: 42px 0 24px;
   text-align: left;
 }
 
@@ -281,7 +281,7 @@ a {
 
   .home-title-bar {
     min-height: 116px;
-    padding: 22px 0;
+    padding: 36px 0 22px;
   }
 
   .section-content {
